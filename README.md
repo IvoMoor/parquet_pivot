@@ -13,6 +13,14 @@ Browsers only allow installing / file associations from a secure origin, which `
 3. In Explorer: right-click a `.parquet` file > Open with > *Parquet Pivot* > Always.
 After installing, the app is cached by its service worker and starts even when the server is not running.
 
+## Double-click / "Open with" for the native engine
+The installed browser app cannot tell the server where a double-clicked file is (browsers hide file paths), so it asks you to pick the file again.
+Instead, run **register-open-with.cmd** once, then right-click a `.parquet` file > Open with > Choose another app > *Parquet Pivot (native engine)* > Always.
+The file is passed by path to `start-native.cmd`; when an engine is already running the file opens in it (a new browser tab), otherwise one is started. (`register-open-with.cmd remove` undoes it; `--new` forces a new engine.)
+
+## Refresh
+*Refresh* re-reads the data file(s) from disk, so a re-generated parquet file shows up; the layout is kept (fields that no longer exist are reported).
+
 ## Sheets (tabs)
 Excel-style tabs at the bottom: `+` new sheet, double-click to rename, right-click for Rename / Duplicate / Close,
 or the **Duplicate** button. Each sheet has its own file(s) and layout. Opening a file when the current sheet already

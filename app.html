@@ -1154,6 +1154,20 @@ async function rebuild(){
     if(tok===buildTok){building=false;showBusy(false)}
   }
 }
+async function refreshSource(){ // Refresh: read the data file(s) again (they may have been re-generated), keep the layout
+  distinctCache={};if(curTab)curTab.dc=distinctCache;
+  if(!S.files.length)return;
+  var tab=curTab,files=S.files,st=serializeState(S),ro=byIdFromFields(S.fields),o={tab:tab,state:st,remapFrom:ro,noRecent:true};
+  try{
+    if(!DB.native){ // browser engine: a File is a snapshot, so ask the saved file handle for the current one
+      if(files.some(function(f){return f.query}))return rebuild();
+      var fs=[],hs=[];
+      for(var i=0;i<files.length;i++){var h=await getHandle(hkey(files[i]));if(!h)return rebuild();fs.push(await h.getFile());hs.push(h)}
+      o.handles=hs;files=fs;
+    }
+    await openFiles(files,o);
+  }catch(e){showError(e)}
+}
 async function rebuildVis(){
   if(!PV)return;
   var tok=++visTok,pv=PV;
@@ -5345,7 +5359,7 @@ function wire(){
   var fi=$('#fileIn');
   $('#bOpen').onclick=function(){openDataSources()};
   fi.onchange=function(){var f=Array.prototype.slice.call(fi.files);if(inputResolver){var r=inputResolver;inputResolver=null;r(f.length?{files:f,handles:null}:null)}else if(f.length)openFiles(f)};
-  $('#bRefresh').onclick=function(){distinctCache={};rebuild()};
+  $('#bRefresh').onclick=refreshSource;
   $('#sver').onclick=openAbout;renderVer();
   $('#bCancel').onclick=stopBusy;$('#sstop').onclick=stopBusy;
   $('#errx').onclick=function(){$('#err').hidden=true};

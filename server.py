@@ -298,6 +298,8 @@ class Handler(BaseHTTPRequestHandler):
             return self._send(403, 'Forbidden', 'text/plain')
         u = urllib.parse.urlparse(self.path)
         p = urllib.parse.unquote(u.path)
+        if p == '/ping':
+            return self._json(200, {"app": "parquet-pivot"})
         if p.startswith('/api/'):
             if not self._authed():
                 return self._json(401, {"error": "Not authorised"})
@@ -382,6 +384,19 @@ class Handler(BaseHTTPRequestHandler):
         return self._json(404, {"error": "Unknown call"})
 
 
+def find_running(start, count=25):
+    """Port of a Parquet Pivot engine that is already running on this computer (None if there is none)."""
+    import urllib.request
+    for port in range(start, start + count):
+        try:
+            with urllib.request.urlopen('http://127.0.0.1:%d/ping' % port, timeout=0.4) as r:
+                if json.loads(r.read().decode('utf-8')).get('app') == 'parquet-pivot':
+                    return port
+        except Exception:
+            continue
+    return None
+
+
 def main():
     global CON
     ap = argparse.ArgumentParser(description="Parquet Pivot native engine")
@@ -390,13 +405,26 @@ def main():
     ap.add_argument('--memory', help='DuckDB memory limit, e.g. 24GB (default: 80%% of the RAM)')
     ap.add_argument('--threads', type=int, help='number of worker threads (default: all cores)')
     ap.add_argument('--no-browser', action='store_true')
+    ap.add_argument('--new', action='store_true', help='always start a new engine, even when one is already running')
     a = ap.parse_args()
+
+    if a.files and not a.new and not a.no_browser:  # "Open with" on a file: reuse the engine that is already running
+        port = find_running(a.port)
+        if port:
+            import webbrowser
+            webbrowser.open('http://127.0.0.1:%d/app.html?' % port + '&'.join('open=' + urllib.parse.quote(os.path.abspath(f), safe='') for f in a.files))
+            print("Parquet Pivot is already running (port %d) - opened the file there." % port)
+            return
 
     CON = duckdb.connect(':memory:')
     CON.execute("SET preserve_insertion_order=false")
     tmp = os.path.join(tempfile.gettempdir(), 'parquet_pivot_spill')
     os.makedirs(tmp, exist_ok=True)
     CON.execute("SET temp_directory='%s'" % tmp.replace("'", "''"))
+    try:  # always read the file as it is now, so Refresh sees a parquet file that was re-generated
+        CON.execute("SET enable_external_file_cache=false")
+    except Exception:
+        pass
     if a.memory:
         CON.execute("SET memory_limit='%s'" % a.memory.replace("'", ""))
     if a.threads:
