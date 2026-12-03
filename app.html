@@ -2326,6 +2326,12 @@ function openFilterDialog(fieldId){
   addPatBtn.addEventListener('click',addPat);patIn.addEventListener('keydown',function(e){if(e.key==='Enter')addPat()});
   patIn.addEventListener('input',debounce(loadLeft,250));patKind.addEventListener('change',loadLeft);
   searchIn.addEventListener('input',debounce(function(){st.q=searchIn.value;loadLeft()},220));
+  searchIn.addEventListener('keydown',function(e){ // a wildcard in the search box means a pattern filter: Enter switches to "Include/Exclude a pattern" and adds it
+    var t=searchIn.value.trim();if(e.key!=='Enter'||!isVals()||!/[*?]/.test(t))return;
+    e.preventDefault();e.stopPropagation();
+    st.mode=st.mode==='vex'?'pex':'pin';modeSel.value=st.mode;patKind.value='wild';searchIn.value='';st.q='';
+    syncMode();patIn.value=t;addPat();
+  });
   searchIn.addEventListener('paste',function(e){var t=(e.clipboardData||window.clipboardData).getData('text');if(/[\r\n\t]/.test(t.trim())){e.preventDefault(); // cells copied from Excel: show them as DE;NL and search for each one
     var seen={},parts=t.split(/[\r\n\t]+/).map(function(x){return x.trim()}).filter(function(x){if(!x||seen[x])return false;seen[x]=1;return true});
     searchIn.value=parts.join(';');st.q=searchIn.value;loadLeft()}});
