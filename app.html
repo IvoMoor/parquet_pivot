@@ -1726,6 +1726,11 @@ var Grid=(function(){
       var cc0=0,a0=-G.rwx;for(var i0=0;i0<G.nh;i0++){if(p.x<a0+G.rhw[i0]){cc0=i0;break}a0+=G.rhw[i0];cc0=i0}
       hdrDrag={col:cc0,ctrl:e.ctrlKey||e.metaKey,shift:e.shiftKey,sx:e.clientX,sy:e.clientY,on:false,ins:null,area:null,remove:false,ghost:null};e.preventDefault();return;
     }
+    if(p.x>=G.bodyX&&p.y>=(G.hr-1)*HDRH&&p.y<G.hr*HDRH){ // measure header: drag out to remove / move the value field
+      var li1=colAt(G.wx+(p.x-G.bodyX)),j1=li1>=0&&li1<PV.leafNode.length?PV.leafJ[li1]:-1,vi1=j1>=0?S.values.indexOf(PV.V[j1]):-1;
+      if(vi1<0&&j1>=0&&j1<S.values.length)vi1=j1;
+      if(vi1>=0){hdrDrag={kind:'val',vi:vi1,name:measureName(PV,j1),col:G.nh+li1,ctrl:e.ctrlKey||e.metaKey,shift:e.shiftKey,sx:e.clientX,sy:e.clientY,on:false,ins:null,area:null,remove:false,ghost:null};e.preventDefault();return}
+    }
     if(p.y<G.hr*HDRH){ // click on a column header: select the column(s) like Excel (Shift = range, Ctrl = add, drag = several)
       var hs0=headSpan(p.x,p.y);if(hs0){selectCols(hs0[0],hs0[1],e.ctrlKey||e.metaKey,e.shiftKey);drag={t:'selc',a0:hs0[0]};e.preventDefault()}
       return;
@@ -1750,7 +1755,11 @@ var Grid=(function(){
     var d=hdrDrag,dz=$('#dz');
     if(!d.on){
       if(Math.abs(e.clientX-d.sx)+Math.abs(e.clientY-d.sy)<6)return;
-      d.on=true;d.ghost=document.createElement('div');d.ghost.textContent=PV.R[d.col].name;
+      if(d.kind==='val'){ // still inside the header strip: it is a multi-column selection drag, not a field drag
+        var rc=cv.getBoundingClientRect(),qy=e.clientY-rc.top;
+        if(qy>=0&&qy<G.hr*HDRH&&e.clientX>=rc.left&&e.clientX<rc.right){hdrDrag=null;selectCols(d.col,d.col,d.ctrl,d.shift);drag={t:'selc',a0:d.col};return}
+      }
+      d.on=true;d.ghost=document.createElement('div');d.ghost.textContent=d.kind==='val'?d.name:PV.R[d.col].name;
       d.ghost.style.cssText='position:fixed;z-index:10000;pointer-events:none;padding:2px 10px;background:#217346;color:#fff;border-radius:4px;opacity:.92;box-shadow:0 2px 8px rgba(0,0,0,.3)';
       document.body.appendChild(d.ghost);
       dz.style.top=(G.hr*HDRH)+'px';dz.classList.add('passive');dz.hidden=false;showTrash(true);
@@ -1758,13 +1767,13 @@ var Grid=(function(){
     d.ghost.style.left=(e.clientX+12)+'px';d.ghost.style.top=(e.clientY+8)+'px';
     var r=cv.getBoundingClientRect(),px=e.clientX-r.left,py=e.clientY-r.top;
     d.ins=null;d.area=null;d.remove=false;
-    if(px>=0&&px<G.bodyX&&py>=0&&py<G.hr*HDRH){var acc=-G.rwx,ins=G.nh;for(var i=0;i<G.nh;i++){if(px<acc+G.rhw[i]/2){ins=i;break}acc+=G.rhw[i]}d.ins=ins}
+    if(d.kind!=='val'&&px>=0&&px<G.bodyX&&py>=0&&py<G.hr*HDRH){var acc=-G.rwx,ins=G.nh;for(var i=0;i<G.nh;i++){if(px<acc+G.rhw[i]/2){ins=i;break}acc+=G.rhw[i]}d.ins=ins}
     else{
       var t=document.elementFromPoint(e.clientX,e.clientY),a=t&&t.closest&&t.closest('.area');
       if(a)d.area=a.dataset.area;
       else if(t&&t.closest&&(t.closest('#flist')||t.closest('#trash')))d.remove=true;
       else[].forEach.call(dz.querySelectorAll('.dzz'),function(z){var b=z.getBoundingClientRect();if(e.clientX>=b.left&&e.clientX<=b.right&&e.clientY>=b.top&&e.clientY<=b.bottom)d.area=z.dataset.area});
-      if(d.area==='rows')d.area=null;
+      if(d.area==='rows'||(d.kind==='val'&&d.area==='values'))d.area=null;
     }
     [].forEach.call(dz.querySelectorAll('.dzz'),function(z){z.classList.toggle('over',z.dataset.area===d.area)});
     [].forEach.call(document.querySelectorAll('.area'),function(z){z.classList.toggle('over',z.dataset.area===d.area&&d.area!=='rows')});
@@ -1778,8 +1787,8 @@ var Grid=(function(){
     [].forEach.call(dz.querySelectorAll('.dzz'),function(z){z.classList.remove('over')});
     [].forEach.call(document.querySelectorAll('.area'),function(z){z.classList.remove('over')});$('#flist').classList.remove('dropdel');hideTrash();
     if(d.ins!=null){if(d.ins!==d.col&&d.ins!==d.col+1){moveChip('rows',d.col,'rows',d.ins);afterAreaChange()}else draw()}
-    else if(d.remove){S.rows.splice(d.col,1);afterAreaChange()}
-    else if(d.area){moveChip('rows',d.col,d.area,-1);afterAreaChange()}
+    else if(d.remove){if(d.kind==='val')S.values.splice(d.vi,1);else S.rows.splice(d.col,1);afterAreaChange()}
+    else if(d.area){if(d.kind==='val')moveChip('values',d.vi,d.area,-1);else moveChip('rows',d.col,d.area,-1);afterAreaChange()}
     else draw();
   });
   window.addEventListener('mousemove',function(e){
