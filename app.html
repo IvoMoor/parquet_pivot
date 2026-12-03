@@ -2131,7 +2131,7 @@ function loadDistinct(f,search,cascade,extraCond){
   if(extraCond)conds.push(extraCond);
   var w=conds.length?' WHERE '+conds.join(' AND '):'',key=f.id+'|'+w;
   if(distinctCache[key])return distinctCache[key];
-  var sql='SELECT CAST(x AS VARCHAR) FROM (SELECT DISTINCT '+x+' AS x FROM '+flatFrom(x+w)+w+' ORDER BY x NULLS LAST LIMIT 5001)';
+  var sql='SELECT CAST(x AS VARCHAR) FROM (SELECT DISTINCT '+x+' AS x FROM '+flatFrom(x+w)+w+' ORDER BY x NULLS FIRST LIMIT 5001)';
   var p=query(sql).then(function(r){var vals=r.map(function(a){return a[0]==null?NULLK:a[0]});var trunc=vals.length>5000;if(trunc)vals.pop();return {vals:vals,trunc:trunc}});
   distinctCache[key]=p;p.catch(function(){delete distinctCache[key]});
   return p;
