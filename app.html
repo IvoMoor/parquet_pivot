@@ -2431,7 +2431,7 @@ function openAxisFilter(axis,col,pt){
 }
 /* ---- context menus on the grid */
 function sortWords(f){return f.kind==='num'?['Smallest to Largest','Largest to Smallest']:(f.kind==='date'?['Oldest to Newest','Newest to Oldest']:['A to Z','Z to A'])}
-function quickSort(fid,dir,by,key){S.flatSort=null;var cf=cfgOf(fid);cf.sorts=[{by:by||null,key:by?(key||null):null,dir:dir}];delete cf.sort;changed('build')}
+function quickSort(fid,dir,by,key){flatCore(null);syncChrome();var cf=cfgOf(fid);cf.sorts=[{by:by||null,key:by?(key||null):null,dir:dir}];delete cf.sort;changed('build')}
 function setFieldFilter(f,mode,keys){
   if(!Array.isArray(keys))keys=[keys];
   var cf=cfgOf(f.id),fl=cf.filter;delete cf.cond;delete cf.rf;
@@ -3565,6 +3565,8 @@ async function activateView(tab){
   if(PV&&!tab.dirty){
     $('#empty').hidden=true;Grid.layout();Grid.draw();Grid.request();updDim();
     var sc=$('#scroller');sc.scrollLeft=tab.scroll.x;sc.scrollTop=tab.scroll.y;
+    // the scroller may not have its final size yet (e.g. a one-row sheet): lay out again once the browser has sized it, as a window resize would
+    requestAnimationFrame(function(){requestAnimationFrame(function(){if(curTab===tab&&PV){Grid.layout();Grid.draw();Grid.request()}})});
     setStatus('Sheet "'+tab.name+'"');
   }else if(inAnyLayout()){tab.dirty=false;await rebuild()}
   else showEmpty('fields');
