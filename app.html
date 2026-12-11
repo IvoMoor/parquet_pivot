@@ -547,6 +547,35 @@ function cancelEngine(){
   if(DB.native)fetch('/api/cancel',{method:'POST',headers:{'Content-Type':'application/json','X-PP-Token':DB.native.token},body:'{}'}).catch(function(){});
   else try{DB.conn.cancelSent()}catch(e){}
 }
+function engineCall(op){return fetch('/api/'+op,{method:'POST',headers:{'Content-Type':'application/json','X-PP-Token':DB.native.token},body:'{}'})}
+function engineGone(msg){
+  var b=el('div',{style:'position:fixed;inset:0;z-index:99999;background:rgba(255,255,255,.93);display:flex;align-items:center;justify-content:center;font-size:15px;color:#333;text-align:center;padding:30px'},[el('div',null,[el('b',{text:msg}),el('div',{style:'margin-top:8px;color:#777',text:'You can close this window. Start Parquet Pivot again from its icon.'})])]);
+  document.body.appendChild(b);try{window.close()}catch(e){}
+}
+function reloadWhenUp(tries){
+  fetch('/ping',{cache:'no-store'}).then(function(r){return r.json()}).then(function(j){if(j&&j.app==='parquet-pivot')location.reload();else throw 0}).catch(function(){if(tries>0)setTimeout(function(){reloadWhenUp(tries-1)},400);else engineGone('The engine did not come back.')});
+}
+function engineMenu(x,y){
+  var items=[{head:engineLabel()||'Engine'}];
+  if(DB.native){
+    items.push({text:'Restart engine',fn:async function(){
+      if(!(await confirmLeave('restarting the engine')))return;
+      try{await engineCall('restart')}catch(e){}
+      showBusy(true,'Restarting the engine\u2026');setTimeout(function(){reloadWhenUp(60)},1200)}},
+      {text:'Exit engine',fn:async function(){
+      if(!(await confirmLeave('stopping the engine')))return;
+      try{await engineCall('shutdown')}catch(e){}
+      engineGone('The engine was stopped.')}});
+    items.push('-',{text:'Switch to Browser engine (reloads the page)',fn:async function(){
+      if(!(await confirmLeave('switching the engine')))return;
+      location.href=location.pathname+'?engine=browser'}});
+  }else if(window.__PP_NATIVE){
+    items.push({text:'Switch to Native engine (reloads the page)',fn:async function(){
+      if(!(await confirmLeave('switching the engine')))return;
+      location.href=location.pathname}});
+  }else items.push({text:'The native engine is not running: start Parquet Pivot from its icon (or start-native.cmd) to use it',dis:true});
+  showMenu(items,x,y);
+}
 function engineLabel(){return DB.native?('Native engine \u2022 '+DB.native.info.threads+' threads'):(DB.db?'Browser engine':'')}
 function exec(sql){var p=queue.then(function(){return DB.native?nativeCall('query',sql):DB.conn.query(sql)});queue=p.then(function(){},function(){});return p}
 function toRows(t){var nf=t.schema.fields.length,n=t.numRows,vs=[],i,r,c;for(i=0;i<nf;i++)vs.push(t.getChildAt(i));
@@ -3905,10 +3934,10 @@ async function saveReport(){
   }catch(e){showError(e);return false}
 }
 // opening a report replaces the workbook; unsaved changes are offered to be saved first
-function confirmLeave(){
+function confirmLeave(what){
   return new Promise(function(res){
     if(!REPORT.dirty||!hasData()){res(true);return}
-    openDialog('Unsaved changes',el('div',{class:'bd',style:'width:420px;max-width:94vw'},[el('div',{text:'The report “'+REPORT.name+'” has changes that are not saved. Save them before opening another report?'})]),
+    openDialog('Unsaved changes',el('div',{class:'bd',style:'width:420px;max-width:94vw'},[el('div',{text:'The report “'+REPORT.name+'” has changes that are not saved. Save them before '+(what||'opening another report')+'?'})]),
       [{text:'Cancel',fn:function(){res(false)}},{text:'Don’t save',fn:function(){res(true)}},{text:'Save',pri:true,fn:function(){saveReport().then(res)}}],'keep');
   });
 }
@@ -5462,6 +5491,9 @@ function wire(){
       {text:'Show Grand Totals for Rows',chk:S.grandRows,fn:function(){S.grandRows=!S.grandRows;changed('vis')}},{text:'Show Grand Totals for Columns',chk:S.grandCols,fn:function(){S.grandCols=!S.grandCols;changed('render')}},
       '-',{head:'Item labels'},
       {text:'Repeat All Item Labels',chk:!!S.repeat,fn:function(){S.repeat=!S.repeat;changed('render')}}],p.x,p.y)};
+  var si=$('#sinfo');si.title='Click (or right-click) for engine options: restart, exit, switch between Native and Browser engine';si.style.cursor='pointer';
+  si.addEventListener('click',function(e){var r=si.getBoundingClientRect();engineMenu(r.left,r.top-150)});
+  si.addEventListener('contextmenu',function(e){e.preventDefault();var r=si.getBoundingClientRect();engineMenu(r.left,r.top-150)});
   $('#bSort').onclick=function(){openSortDialog()};
   $('#bLevels').onclick=function(){var p=btnPos('bLevels');if(!PV)return;
     var it=[];

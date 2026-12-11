@@ -230,6 +230,22 @@ def start_update(what):
     threading.Timer(0.6, lambda: os._exit(0)).start()
 
 
+def restart_engine():
+    """Starts a fresh engine on the same port (it waits until this one has let go of it) and stops this one."""
+    cmd = [sys.executable, os.path.join(ROOT, 'server.py')] + RESTART_ARGS + ['--wait']
+    kw = {'cwd': ROOT, 'stdin': subprocess.DEVNULL, 'stdout': subprocess.DEVNULL, 'stderr': subprocess.DEVNULL}
+    if sys.platform == 'win32':
+        kw['creationflags'] = 0x08000000 | 0x00000008  # CREATE_NO_WINDOW | DETACHED_PROCESS
+    else:
+        kw['start_new_session'] = True
+    subprocess.Popen(cmd, **kw)
+    threading.Timer(0.5, lambda: os._exit(0)).start()
+
+
+def stop_engine():
+    threading.Timer(0.5, lambda: os._exit(0)).start()
+
+
 def lib_path():
     base = os.environ.get('APPDATA') or os.path.join(os.path.expanduser('~'), '.config')
     return os.path.join(base, 'ParquetPivot', 'library.json')
@@ -371,6 +387,12 @@ class Handler(BaseHTTPRequestHandler):
                 return self._json(200, pick_files(body.get('title'), body.get('exts'), body.get('multiple')))
             if self.path == '/api/saveas':
                 return self._json(200, save_dialog(body.get('title'), body.get('name'), body.get('ext')))
+            if self.path == '/api/restart':
+                restart_engine()
+                return self._json(200, {"ok": True})
+            if self.path == '/api/shutdown':
+                stop_engine()
+                return self._json(200, {"ok": True})
             if self.path == '/api/cancel':
                 try:
                     CON.interrupt()
@@ -405,6 +427,7 @@ def main():
     ap.add_argument('--memory', help='DuckDB memory limit, e.g. 24GB (default: 80%% of the RAM)')
     ap.add_argument('--threads', type=int, help='number of worker threads (default: all cores)')
     ap.add_argument('--no-browser', action='store_true')
+    ap.add_argument('--wait', action='store_true', help='(internal) used by Restart: wait for the old engine to release the port')
     ap.add_argument('--new', action='store_true', help='always start a new engine, even when one is already running')
     a = ap.parse_args()
 
@@ -431,12 +454,21 @@ def main():
         CON.execute("SET threads=%d" % a.threads)
 
     srv = None
-    for port in range(a.port, a.port + 25):
-        try:
-            srv = ThreadingHTTPServer(('127.0.0.1', port), Handler)
-            break
-        except OSError:
-            continue
+    if a.wait:  # restart: the same port again, as soon as the old engine has stopped
+        for _ in range(100):
+            try:
+                srv = ThreadingHTTPServer(('127.0.0.1', a.port), Handler)
+                port = a.port
+                break
+            except OSError:
+                time.sleep(0.2)
+    else:
+        for port in range(a.port, a.port + 25):
+            try:
+                srv = ThreadingHTTPServer(('127.0.0.1', port), Handler)
+                break
+            except OSError:
+                continue
     if srv is None:
         sys.exit("No free port found near %d." % a.port)
     srv.daemon_threads = True
