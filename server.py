@@ -31,6 +31,7 @@ LOCK = threading.Lock()
 CON = None
 MAX_BODY = 32 * 1024 * 1024
 RESTART_ARGS = ['--no-browser']
+NO_WINDOW = 0x08000000 if sys.platform == 'win32' else 0  # CREATE_NO_WINDOW: helper processes must not flash a console
 UPD = {'checked': 0, 'info': None}
 UPD_LOCK = threading.Lock()
 LAST_RESULT = None
@@ -98,7 +99,7 @@ print(json.dumps(list(r)))
 def pick_files(title, exts, multiple):
     """Shows the operating system's own 'open file' dialog on this computer and returns the chosen paths."""
     arg = json.dumps({"title": str(title or 'Select file')[:200], "exts": [str(e) for e in (exts or [])][:20], "multiple": bool(multiple)})
-    out = subprocess.run([sys.executable, '-c', _PICK_CODE, arg], capture_output=True, text=True, timeout=900)
+    out = subprocess.run([sys.executable, '-c', _PICK_CODE, arg], capture_output=True, text=True, timeout=900, creationflags=NO_WINDOW)
     if out.returncode != 0 or not out.stdout.strip():
         raise RuntimeError("The file dialog is not available on this computer.")
     paths = json.loads(out.stdout.strip().splitlines()[-1])
@@ -130,7 +131,7 @@ print(json.dumps(r or ''))
 def save_dialog(title, name, ext):
     """Shows the operating system's own 'save as' dialog on this computer and returns the chosen path ('' = cancelled)."""
     arg = json.dumps({"title": str(title or 'Save')[:200], "name": str(name or '')[:200], "ext": str(ext or '')[:12]})
-    out = subprocess.run([sys.executable, '-c', _SAVE_CODE, arg], capture_output=True, text=True, timeout=900)
+    out = subprocess.run([sys.executable, '-c', _SAVE_CODE, arg], capture_output=True, text=True, timeout=900, creationflags=NO_WINDOW)
     if out.returncode != 0 or not out.stdout.strip():
         raise RuntimeError("The file dialog is not available on this computer.")
     pth = json.loads(out.stdout.strip().splitlines()[-1])
