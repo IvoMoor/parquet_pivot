@@ -432,7 +432,7 @@ input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0 6px 0 0;v
   <div id="ribbon">
     <div id="rbody">
       <div class="grp"><div class="btns">
-        <button class="rb" id="bWbNew" title="New report: opens the application in a new browser tab"><svg viewBox="0 0 26 26"><path d="M6 3h9l5 5v15H6z"/><path d="M15 3v5h5M13 12v7M9.5 15.5h7"/></svg><span class="lb">New</span></button>
+        <button class="rb dd" id="bWbNew" title="Start a new report (opens a new window) or add a new sheet to this report"><svg viewBox="0 0 26 26"><path d="M6 3h9l5 5v15H6z"/><path d="M15 3v5h5M13 12v7M9.5 15.5h7"/></svg><span class="lb">New</span></button>
         <button class="rb dd" id="bWbOpen" title="Load a saved view or report, or import a view file"><svg viewBox="0 0 26 26"><path d="M3 20V6h7l2 3h11v11z"/><path d="M13 12v6M10 15l3-3 3 3"/></svg><span class="lb">Open</span></button>
         <button class="rb" id="bUndo" disabled title="Undo (Ctrl+Z)"><svg viewBox="0 0 26 26"><path d="M9 7L4 12l5 5"/><path d="M4 12h10a6 6 0 0 1 0 12h-3"/></svg><span class="lb">Undo</span></button>
         <button class="rb" id="bRedo" disabled title="Redo (Ctrl+Y or Ctrl+Shift+Z)"><svg viewBox="0 0 26 26"><path d="M17 7l5 5-5 5"/><path d="M22 12H12a6 6 0 0 0 0 12h3"/></svg><span class="lb">Redo</span></button>
@@ -446,10 +446,11 @@ input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0 6px 0 0;v
         <button class="rb dd" id="bLayout" disabled><svg viewBox="0 0 26 26"><rect x="3" y="4" width="20" height="18"/><path d="M3 9h20M9 9v13"/></svg><span class="lb">Report<br>Layout</span></button>
         <button class="rb dd" id="bTot" disabled title="Subtotals, grand totals and repeated item labels"><svg viewBox="0 0 26 26"><rect x="3" y="4" width="20" height="18"/><path d="M3 9h20M3 17h20"/><path d="M8 13h10" stroke-width="2.4"/></svg><span class="lb">Totals &amp;<br>Labels</span></button>
         <button class="rb dd" id="bLevels" disabled><svg viewBox="0 0 26 26"><path d="M4 6h18M8 12h14M12 18h10"/><path d="M4 12l2 0M4 18l4 0"/></svg><span class="lb">Show<br>Levels</span></button>
+        <button class="rb" id="bSort" disabled title="Sort the report on one or more columns"><svg viewBox="0 0 26 26"><path d="M7 4v17M3.5 17.5L7 21l3.5-3.5"/><path d="M16 5h6M16 11h4M16 17h2" stroke-width="2.2"/></svg><span class="lb">Sort&hellip;</span></button>
       </div><div class="gl">Layout</div></div>
       <div class="grp"><div class="btns">
         <button class="rb dd" id="bCalc" disabled><svg viewBox="0 0 26 26"><rect x="5" y="3" width="16" height="20" rx="2"/><rect x="8" y="6" width="10" height="4"/><path d="M9 14h.01M13 14h.01M17 14h.01M9 18h.01M13 18h.01M17 18h.01" stroke-width="2.6"/></svg><span class="lb">Calculations</span></button>
-        <button class="rb dd" id="bCF" disabled><svg viewBox="0 0 26 26"><rect x="3" y="4" width="20" height="18"/><path d="M3 10h20M3 16h20M10 4v18"/><path d="M11 11h12v5H11z" fill="#9bc2aa" stroke="none"/></svg><span class="lb">Conditional<br>Formatting</span></button>
+        <button class="rb dd" id="bCF" disabled><svg viewBox="0 0 26 26"><rect x="3" y="4" width="20" height="18"/><path d="M3 10h20M3 16h20M10 4v18"/><path d="M11 11h12v5H11z" fill="#9bc2aa" stroke="none"/></svg><span class="lb">Conditions</span></button>
       </div><div class="gl">Calculate &amp; Format</div></div>
       <div class="grp"><div class="btns">
         <button class="rb dd" id="bExport" disabled><svg viewBox="0 0 26 26"><path d="M13 3v13M7 11l6 6 6-6"/><path d="M4 21h18"/></svg><span class="lb">Export</span></button>
@@ -471,10 +472,10 @@ input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0 6px 0 0;v
           <p id="e1"></p>
           <p id="e2"></p>
           <div id="startopts" hidden>
-            <button class="startopt" id="soNew"><span class="sic">+</span><span><b>Create new report</b><small>Start from a Parquet, CSV, JSON or Excel file</small></span></button>
-            <button class="startopt" id="soSql"><span class="sic">ƒ</span><span><b>Create report from SQL</b><small id="soSqlSub">Write the whole query yourself and read files by full path &ndash; no data source needed</small></span></button>
-            <button class="startopt" id="soOpen"><span class="sic">&#9636;</span><span><b>Open report</b><small>Browse your saved reports and their folders</small></span></button>
-            <button class="startopt" id="soImport"><span class="sic">&#8681;</span><span><b>Import a report file</b><small>Read a report (.ppview) from your computer</small></span></button>
+            <button class="startopt" id="soNew"><span class="sic">+</span><span><b>Select a data file</b><small>Parquet (.parquet, .pq), CSV / text (.csv, .tsv, .txt), JSON (.json, .jsonl, .ndjson) or Excel (.xlsx)</small></span></button>
+            <button class="startopt" id="soSql"><span class="sic">ƒ</span><span><b>Use SQL as source</b><small id="soSqlSub">Write the whole query yourself and read files by full path &ndash; no data source needed</small></span></button>
+            <button class="startopt" id="soOpen"><span class="sic">&#9636;</span><span><b>Open a saved report</b><small>Browse the reports you saved earlier, including their folders</small></span></button>
+            <button class="startopt" id="soImport"><span class="sic">&#8681;</span><span><b>Import a report file</b><small>Load a report file (.ppview) from your computer or a shared location</small></span></button>
             <div class="fd-hint" style="margin-top:6px">Everything stays on this computer &ndash; your data is never uploaded.</div>
           </div>
           <button class="bigbtn" id="bOpen2">Select data&hellip;</button>
@@ -817,6 +818,38 @@ var PV=null,buildTok=0,visTok=0,STALE='stale';
 // per-field subtotals (default: none). A subtotal row/column of field f is "shown" when the master switch is on and f.sub is set.
 function fSub(f){return !!f&&S.subtotals!=='off'&&!!cfgOf(f.id).sub}
 function sortsOf(c){return c.sorts||(c.sort?[c.sort]:[])}
+/* The sort list (what the user sees in the Sort dialog) is stored in the per-field sorts of the sheet:
+   a label sort lives on its own field, a value sort on every row field; "o" keeps the order of the list. */
+function getSortList(){
+  var seen={},out=[],n=0;
+  S.rows.concat(S.cols).forEach(function(id){
+    sortsOf(cfgOf(id)).forEach(function(sp){
+      var k,e;
+      if(sp.by){
+        if(S.rows.indexOf(id)<0||!S.values.some(function(v){return v.id===sp.by}))return;
+        k='v:'+sp.by+'|'+(sp.key||'');e={t:'v',id:sp.by,key:sp.key||null,dir:sp.dir==='desc'?'desc':'asc'};
+      }else{k='f:'+id;e={t:'f',id:id,key:null,dir:sp.dir==='desc'?'desc':'asc',mode:sp.mode||null}}
+      if(seen[k])return;seen[k]=1;e.o=sp.o!=null?sp.o:1e6+(n++);out.push(e);
+    });
+  });
+  out.sort(function(a,b){return a.o-b.o});
+  return out;
+}
+function setSortList(list){
+  Object.keys(S.cfg).forEach(function(id){var c=S.cfg[id];delete c.sort;delete c.sorts});
+  list.forEach(function(e,i){
+    if(e.t==='f'){var c=cfgOf(e.id);(c.sorts=c.sorts||[]).push({by:null,key:null,dir:e.dir,mode:e.mode||null,o:i})}
+    else S.rows.forEach(function(fid){var c=cfgOf(fid);(c.sorts=c.sorts||[]).push({by:e.id,key:e.key||null,dir:e.dir,o:i})});
+  });
+}
+// removes sort entries whose column is not there any more (field left the layout, measure removed, column no longer shown)
+function normalizeSorts(pv){
+  var keys=null;if(pv&&pv.cnodes){keys={};pv.cnodes.forEach(function(nd){keys[nd.key]=1})}
+  var list=getSortList().filter(function(e){return e.t==='f'||!e.key||!keys||keys[e.key]});
+  var cur=JSON.stringify(Object.keys(S.cfg).map(function(id){return [id,sortsOf(S.cfg[id])]}));
+  setSortList(list);
+  return cur!==JSON.stringify(Object.keys(S.cfg).map(function(id){return [id,sortsOf(S.cfg[id])]}));
+}
 function needDepth(F,i,isRow){var f=F[i-1];return fSub(f)||(isRow&&S.form!=='tabular')||sortsOf(cfgOf(f.id)).some(function(sp){return !!sp.by})}
 function depthsFor(F,isRow){var n=F.length;if(n===0)return[0];var d=[n,0];for(var i=1;i<n;i++)if(needDepth(F,i,isRow))d.push(i);return d}
 function setSubAll(on){
@@ -862,16 +895,6 @@ function flatCore(it,dir,key){
     S.flatSort=null;
   }
 }
-function setFlatSort(it,dir,key){flatCore(it,dir,key);syncChrome();changed('build')}
-function flatMenuItems(it,key,nR){
-  if(!nR)return [];
-  var on=S.flatSort&&S.flatSort.by===it.id&&(S.flatSort.key||null)===(key||null);
-  var out=['-',{head:'Sort the whole list'},
-    {text:(on&&S.flatSort.dir==='desc'?'\u2713 ':'')+'Largest to Smallest (all rows)',fn:function(){setFlatSort(it,'desc',key)}},
-    {text:(on&&S.flatSort.dir==='asc'?'\u2713 ':'')+'Smallest to Largest (all rows)',fn:function(){setFlatSort(it,'asc',key)}}];
-  if(S.flatSort)out.push({text:'Clear whole-list sort',fn:function(){setFlatSort(null)}});
-  return out;
-}
 function axisOrder(F,pfx,dep,pos,V,cols,first,agg0){
   var order=['CASE WHEN '+dep+'=0 THEN '+(first?0:1)+' ELSE '+(first?1:0)+' END'],joins=[],jn=0;
   F.forEach(function(f,i){
@@ -888,7 +911,7 @@ function axisOrder(F,pfx,dep,pos,V,cols,first,agg0){
         if(x.key)joins.push('LEFT JOIN (SELECT '+pfx+'key AS k, '+cols[j]+' AS v FROM '+agg0+' WHERE '+(pfx==='r'?'ckey':'rkey')+'='+ql(x.key)+') '+t+' ON '+t+'.k='+akeyExpr(pfx,L,'b'));
         else joins.push('LEFT JOIN (SELECT '+pfx+'key AS k, '+cols[j]+' AS v FROM '+agg0+' WHERE '+(pfx==='r'?'cd':'rd')+'=0) '+t+' ON '+t+'.k='+akeyExpr(pfx,L,'b'));
         order.push(t+'.v '+dir+' NULLS LAST');
-      }else if(f.kind==='text')order.push('lower('+col+') '+dir+' NULLS LAST',col+' '+dir+' NULLS LAST');
+      }else if(f.kind==='text'||(x.mode==='alpha'&&f.kind==='num'))order.push('lower(CAST('+col+' AS VARCHAR)) '+dir+' NULLS LAST',col+' '+dir+' NULLS LAST');
       else order.push(col+' '+dir+' NULLS LAST');
     });
   });
@@ -1139,6 +1162,7 @@ async function rebuild(){
   if(!inAnyLayout()){cancelBuild();building=false;S.pending=false;updPending();showPlaceholder();return}
   var tok=++buildTok;
   if(building)cancelEngine();
+  normalizeSorts(null);
   building=true;S.pending=false;updPending();
   $('#err').hidden=true;
   showBusy(true);
@@ -1148,6 +1172,7 @@ async function rebuild(){
     var old=PV;PV=pv;
     if(old){['agg0','rdim','cdim','agg','vis'].forEach(function(n){if(old.t[n])exec('DROP TABLE IF EXISTS '+old.t[n]).catch(function(){})})}
     afterBuild();
+    if(normalizeSorts(pv)){building=false;showBusy(false);changed('build');return}
   }catch(e){
     if(tok===buildTok){showError(e);if(/INTERRUPT/i.test(e.message||''))setStatus('Calculation cancelled')}
   }finally{
@@ -1834,7 +1859,7 @@ var Grid=(function(){
       var L=Math.floor(p.y/HDRH),nd0=pv.vnodes[pv.leafNode[li0]],ci=G.nh+li0;
       if(pv.nC>0&&L===0){showMenu([{head:'Column Labels'}].concat(pv.C.map(function(g){return {text:'Filter '+g.name+'\u2026',fn:function(){openFilterDialog(g.id)}}}),[{text:'Sort\u2026',fn:function(){openSortDialog({fid:pv.C[0].id})}}]),X,Y);return}
       if(pv.nC>0&&L>=1&&L<=pv.nC&&nd0.parts&&L<=nd0.parts.length)memberMenu(pv.C[L-1],nd0.parts[L-1],X,Y,copyItems(ci));
-      else showMenu([{head:pv.leafJ[li0]>=0?measureName(pv,pv.leafJ[li0]):'Column'}].concat(copyItems(ci),pv.leafJ[li0]>=0?flatMenuItems(pv.V[pv.leafJ[li0]],nd0.cd===0?null:nd0.key,pv.nR):[]),X,Y);
+      else showMenu([{head:pv.leafJ[li0]>=0?measureName(pv,pv.leafJ[li0]):'Column'}].concat(pv.leafJ[li0]>=0&&pv.nR>0?sortItemsFor(pv.V[pv.leafJ[li0]],nd0.cd===0?null:nd0.key).concat(['-']):[],copyItems(ci)),X,Y);
       return;
     }
     var c=cellAt(p.x,p.y);if(!c)return;
@@ -1864,8 +1889,8 @@ var Grid=(function(){
         else showMenu([{head:'Column'}].concat(copyItems(c.col)),X,Y);
       }else{
         var j=pv.leafJ[li];if(j<0)return;
-        var nd=pv.vnodes[pv.leafNode[li]],sc=rec.rd>=1?{fid:pv.R[rec.rd-1].id,key:nd.cd===0?null:nd.key}:null;
-        valueMenu(pv.V[j],cellValue(b,rec,li),X,Y,function(){openDrill(c.row+1,li)},sc,nd.cd===0?null:nd.key);
+        var nd=pv.vnodes[pv.leafNode[li]],sc=pv.nR>0?{key:nd.cd===0?null:nd.key}:null;
+        valueMenu(pv.V[j],cellValue(b,rec,li),X,Y,function(){openDrill(c.row+1,li)},sc);
       }
     }).catch(showError);
   });
@@ -2431,7 +2456,12 @@ function openAxisFilter(axis,col,pt){
 }
 /* ---- context menus on the grid */
 function sortWords(f){return f.kind==='num'?['Smallest to Largest','Largest to Smallest']:(f.kind==='date'?['Oldest to Newest','Newest to Oldest']:['A to Z','Z to A'])}
-function quickSort(fid,dir,by,key){flatCore(null);syncChrome();var cf=cfgOf(fid);cf.sorts=[{by:by||null,key:by?(key||null):null,dir:dir}];delete cf.sort;changed('build')}
+// one-click sort from a menu: replaces everything on the sort list by this column (by = measure id for a value column)
+function quickSort(fid,dir,by,key){
+  flatCore(null);syncChrome();
+  setSortList([by?{t:'v',id:by,key:key||null,dir:dir}:{t:'f',id:fid,dir:dir}]);
+  changed('build');
+}
 function setFieldFilter(f,mode,keys){
   if(!Array.isArray(keys))keys=[keys];
   var cf=cfgOf(f.id),fl=cf.filter;delete cf.cond;delete cf.rf;
@@ -2482,72 +2512,103 @@ function memberMenu(f,raw,x,y,extra,many){
 function openSortDialog(init){
   var fields=S.rows.concat(S.cols).map(fld);
   if(!fields.length){alert_('Add fields to Rows or Columns first.');return}
-  var levels=[];
-  fields.forEach(function(f){sortsOf(cfgOf(f.id)).forEach(function(sp){levels.push({fid:f.id,by:sp.by||null,key:sp.key||null,dir:sp.dir||'asc'})})});
-  if(init&&init.fid&&!levels.some(function(l){return l.fid===init.fid}))levels.push({fid:init.fid,by:init.by||null,key:init.key||null,dir:init.dir||(init.by?'desc':'asc')});
-  if(!levels.length)levels.push({fid:fields[0].id,by:null,key:null,dir:'asc'});
-  var sel=0;if(init&&init.fid)levels.forEach(function(l,i){if(l.fid===init.fid&&!sel)sel=i});
-  var colOpts=[];if(PV&&PV.cnodes)PV.cnodes.forEach(function(nd){if(nd.cd>0&&colOpts.length<400)colOpts.push({key:nd.key,text:nd.parts.map(lab).join(' \u203A ')+(nd.cd<PV.nC?' (Total)':'')})});
-  var tbody=el('tbody'),box=el('div',{class:'bd sdlg',style:'width:780px;max-width:94vw'});
-  // ---- sort the entire list on one value column, ignoring the groups
-  var fl={on:!!(S.flatSort&&S.values.some(function(v){return v.id===S.flatSort.by})),by:S.flatSort&&S.flatSort.by||(S.values[0]&&S.values[0].id)||'',dir:S.flatSort&&S.flatSort.dir||'desc',key:S.flatSort&&S.flatSort.key||null};
-  var flBox=null,levelsBox=null;
-  if(S.rows.length&&S.values.length){
-    var flChk=el('input',{type:'checkbox'});flChk.checked=fl.on;
-    var flSel=function(opts,val,cb){var sl=el('select',{style:'width:auto;min-width:150px'});opts.forEach(function(o){var e=el('option',{value:o[0],text:o[1]});if(o[0]===val)e.selected=true;sl.appendChild(e)});sl.addEventListener('change',function(){cb(sl.value)});return sl};
-    var flRow=el('div',{style:'display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px'});
-    var flDraw=function(){
-      flRow.innerHTML='';
-      flRow.appendChild(flSel(S.values.map(function(it){return [it.id,itemName(it)]}),fl.by,function(v){fl.by=v}));
-      var ko=[['','Grand Total (all columns)']].concat(colOpts.map(function(o){return [o.key,o.text]}));
-      if(fl.key&&!colOpts.some(function(o){return o.key===fl.key}))ko.push([fl.key,'(column no longer shown)']);
-      flRow.appendChild(flSel(ko,fl.key||'',function(v){fl.key=v||null}));
-      flRow.appendChild(flSel([['desc','Largest to Smallest'],['asc','Smallest to Largest']],fl.dir,function(v){fl.dir=v}));
-      flRow.style.display=fl.on?'flex':'none';
-      if(levelsBox){levelsBox.style.opacity=fl.on?'.45':'';levelsBox.style.pointerEvents=fl.on?'none':''}
-    };
-    flChk.addEventListener('change',function(){fl.on=flChk.checked;flDraw()});
-    flBox=el('div',{style:'border:1px solid #cddbd2;background:#f6fbf8;border-radius:6px;padding:8px 10px;margin-bottom:10px'},[
-      el('label',{style:'display:flex;gap:6px;align-items:center;font-weight:600'},[flChk,'Sort the entire list on one value column (ignore the groups)']),
-      el('div',{style:'color:#667;font-size:11.5px;margin:3px 0 0 21px',text:'Orders all detail rows by this value, whatever their parents are. The pivot is shown in tabular form with repeated labels and without subtotals. The group sorting below is then not used.'}),flRow]);
+  var list=getSortList().map(function(e){return Object.assign({},e)});
+  var hasRows=S.rows.length>0;
+  if(init){
+    if(init.by&&hasRows&&!list.some(function(e){return e.t==='v'&&e.id===init.by&&(e.key||null)===(init.key||null)}))list.push({t:'v',id:init.by,key:init.key||null,dir:init.dir||'desc'});
+    else if(init.fid&&!init.by&&!list.some(function(e){return e.t==='f'&&e.id===init.fid}))list.push({t:'f',id:init.fid,dir:init.dir||'asc',mode:null});
   }
-  var mk=function(opts,val,cb,w){var sl=el('select',w?{style:'width:'+w}:null);opts.forEach(function(o){var e=el('option',{value:o[0],text:o[1]});if(o[0]===val)e.selected=true;sl.appendChild(e)});sl.addEventListener('change',function(){cb(sl.value)});sl.addEventListener('click',function(e){e.stopPropagation()});return sl};
-  var draw=function(){
-    tbody.innerHTML='';
-    levels.forEach(function(l,i){
-      var f=fld(l.fid),isRow=S.rows.indexOf(l.fid)>=0;
-      var fS=mk(fields.map(function(g){return [g.id,g.name+(S.cols.indexOf(g.id)>=0?'  (column field)':'')]}),l.fid,function(v){l.fid=v;l.key=null;draw()});
-      var onS=mk([['','Member labels']].concat(S.values.map(function(it){return [it.id,'Values: '+itemName(it)]})),l.by||'',function(v){l.by=v||null;l.key=null;l.dir=v?'desc':'asc';draw()});
-      var kS=null;
-      if(l.by&&isRow){var ko=[['','Grand Total (all columns)']].concat(colOpts.map(function(o){return [o.key,o.text]}));if(l.key&&!colOpts.some(function(o){return o.key===l.key}))ko.push([l.key,'(column no longer shown)']);kS=mk(ko,l.key||'',function(v){l.key=v||null})}
-      var w=l.by?['Largest to Smallest','Smallest to Largest']:sortWords(f).slice().reverse().reverse();
-      var dS=mk(l.by?[['desc','Largest to Smallest'],['asc','Smallest to Largest']]:[['asc',w[0]],['desc',w[1]]],l.dir,function(v){l.dir=v});
-      var tr=el('tr',{class:i===sel?'sel':'',onclick:function(){if(sel!==i){sel=i;draw()}}},[el('td',{text:i===0?'Sort by':'Then by',style:'width:62px;color:#666'}),el('td',null,[fS]),el('td',null,[onS,kS?el('div',{style:'margin-top:3px'},[kS]):null]),el('td',null,[dS])]);
-      tbody.appendChild(tr);
+  var colOpts=[];if(PV&&PV.cnodes)PV.cnodes.forEach(function(nd){if(nd.cd>0&&colOpts.length<400)colOpts.push({key:nd.key,text:nd.parts.map(lab).join(' › ')+(nd.cd<PV.nC?' (Total)':'')})});
+  var availBox=el('div',{class:'sl-list'}),selBox=el('div',{class:'sl-list sl-sel'});
+  var drag=null; // {from:'avail',e:{...}} or {from:'sel',i:n}
+  var keyOf=function(e){return e.t+':'+e.id+(e.t==='v'?'|'+(e.key||''):'')};
+  var mkSel=function(opts,val,cb){var sl=el('select');opts.forEach(function(o){var x=el('option',{value:o[0],text:o[1]});if(o[0]===val)x.selected=true;sl.appendChild(x)});sl.addEventListener('change',function(){cb(sl.value)});sl.addEventListener('mousedown',function(ev){ev.stopPropagation()});return sl};
+  var nameOfE=function(e){if(e.t==='f'){var f=fld(e.id);return f?f.name:'?'}var it=S.values.filter(function(v){return v.id===e.id})[0];return it?itemName(it):'?'};
+  var addEntry=function(e,at){
+    if(e.t==='f'&&list.some(function(x){return x.t==='f'&&x.id===e.id}))return;
+    var n=Object.assign({},e);if(at==null||at>list.length)at=list.length;list.splice(at,0,n);draw();
+  };
+  var dropIndex=function(ev){
+    var rows=[].slice.call(selBox.querySelectorAll('.sl-row')),y=ev.clientY;
+    for(var i=0;i<rows.length;i++){var r=rows[i].getBoundingClientRect();if(y<r.top+r.height/2)return i}
+    return rows.length;
+  };
+  var drawAvail=function(){
+    availBox.innerHTML='';
+    var add=function(head){availBox.appendChild(el('div',{class:'sl-head',text:head}))};
+    var item=function(e,label,sub){
+      var used=e.t==='f'&&list.some(function(x){return x.t==='f'&&x.id===e.id});
+      var d=el('div',{class:'sl-item'+(used?' used':''),draggable:used?'false':'true',title:used?'Already on the sort list':'Drag to the sort list, or double-click'},[el('span',{class:'sl-grip',text:'⋮⋮'}),el('span',{class:'sl-t',text:label}),sub?el('small',{text:sub}):null]);
+      d.addEventListener('dragstart',function(ev){drag={from:'avail',e:e};ev.dataTransfer.setData('text/plain','sort');ev.dataTransfer.effectAllowed='copy'});
+      d.addEventListener('dragend',function(){drag=null});
+      d.addEventListener('dblclick',function(){if(!used)addEntry(e)});
+      availBox.appendChild(d);
+    };
+    if(S.rows.length){add('Row fields');S.rows.forEach(function(id){var f=fld(id);if(f)item({t:'f',id:id,dir:'asc',mode:null},f.name)})}
+    if(S.cols.length){add('Column fields');S.cols.forEach(function(id){var f=fld(id);if(f)item({t:'f',id:id,dir:'asc',mode:null},f.name)})}
+    if(hasRows&&S.values.length){add('Values');S.values.forEach(function(it){item({t:'v',id:it.id,key:null,dir:'desc'},itemName(it),'total or a column')})}
+  };
+  var drawSel=function(){
+    selBox.innerHTML='';
+    if(!list.length)selBox.appendChild(el('div',{class:'sl-empty',text:'Nothing here: the default sort order is used (A to Z on the labels). Drag columns from the left list to sort on them.'}));
+    list.forEach(function(e,i){
+      var f=e.t==='f'?fld(e.id):null,num=f&&f.kind==='num';
+      var words=e.t==='v'?['Smallest to Largest','Largest to Smallest']:sortWords(f||{kind:'text'});
+      var ctl=[mkSel([['asc','Ascending ('+words[0]+')'],['desc','Descending ('+words[1]+')']],e.dir,function(v){e.dir=v})];
+      if(num)ctl.push(mkSel([['','Order numerically'],['alpha','Order alphabetically']],e.mode||'',function(v){e.mode=v||null}));
+      if(e.t==='v'&&colOpts.length){
+        var ko=[['','All columns (grand total)']].concat(colOpts.map(function(o){return [o.key,o.text]}));
+        if(e.key&&!colOpts.some(function(o){return o.key===e.key}))ko.push([e.key,'(column no longer shown)']);
+        ctl.push(mkSel(ko,e.key||'',function(v){e.key=v||null}));
+      }
+      var row=el('div',{class:'sl-row',draggable:'true'},[
+        el('span',{class:'sl-no',text:String(i+1)}),el('span',{class:'sl-grip',text:'⋮⋮'}),
+        el('div',{class:'sl-main'},[el('div',{class:'sl-nm',text:(e.t==='v'?'Σ ':'')+nameOfE(e)}),el('div',{class:'sl-ctl'},ctl)]),
+        el('button',{class:'sl-x',type:'button',title:'Remove from the sort list',text:'✕',onclick:function(ev){ev.stopPropagation();list.splice(i,1);draw()}})]);
+      row.addEventListener('dragstart',function(ev){drag={from:'sel',i:i};ev.dataTransfer.setData('text/plain','sort');ev.dataTransfer.effectAllowed='move'});
+      row.addEventListener('dragend',function(){drag=null;selBox.classList.remove('over')});
+      selBox.appendChild(row);
     });
   };
-  var tb=function(t,fn,dis){return el('button',{class:'btn',text:t,onclick:function(e){e.preventDefault();fn();draw();tb2()}})};
-  var tb2=function(){};
-  var bar=el('div',{style:'display:flex;gap:6px;margin-bottom:8px;flex-wrap:wrap'},[
-    tb('Add Level',function(){var used={};levels.forEach(function(l){used[l.fid]=1});var f0=fields.filter(function(g){return !used[g.id]})[0]||fld(levels[sel].fid);levels.splice(sel+1,0,{fid:f0.id,by:null,key:null,dir:'asc'});sel++}),
-    tb('Delete Level',function(){if(levels.length>1){levels.splice(sel,1);sel=Math.max(0,sel-1)}}),
-    tb('Copy Level',function(){levels.splice(sel+1,0,Object.assign({},levels[sel]));sel++}),
-    tb('\u25B2',function(){if(sel>0){var x=levels.splice(sel,1)[0];levels.splice(--sel,0,x)}}),
-    tb('\u25BC',function(){if(sel<levels.length-1){var x=levels.splice(sel,1)[0];levels.splice(++sel,0,x)}})]);
-  levelsBox=el('div',{style:'display:flex;flex-direction:column;flex:1 1 auto;min-height:0'});
-  if(flBox)box.appendChild(flBox);
-  levelsBox.appendChild(bar);
-  levelsBox.appendChild(el('div',{style:'flex:1 1 auto;min-height:60px;overflow:auto;border:1px solid #d6d6d6'},[el('table',{style:'width:100%;border-collapse:collapse'},[tbody])]));
-  levelsBox.appendChild(el('div',{style:'color:#777;font-size:11.5px;margin-top:8px',text:'Each field is sorted within its parent group. Levels of the same field are applied top to bottom; to sort on the values of one column choose a Values entry and the column. Fields without a level use A to Z.'}));
-  box.appendChild(levelsBox);
-  draw();if(flBox)flDraw();
+  var draw=function(){drawAvail();drawSel()};
+  selBox.addEventListener('dragover',function(ev){if(!drag)return;ev.preventDefault();selBox.classList.add('over')});
+  selBox.addEventListener('dragleave',function(ev){if(ev.target===selBox)selBox.classList.remove('over')});
+  selBox.addEventListener('drop',function(ev){
+    ev.preventDefault();selBox.classList.remove('over');if(!drag)return;
+    var at=dropIndex(ev);
+    if(drag.from==='sel'){var x=list.splice(drag.i,1)[0];if(at>drag.i)at--;list.splice(at,0,x);draw()}
+    else addEntry(drag.e,at);
+    drag=null;
+  });
+  // dropping a sort row back on the left list removes it
+  availBox.addEventListener('dragover',function(ev){if(drag&&drag.from==='sel')ev.preventDefault()});
+  availBox.addEventListener('drop',function(ev){ev.preventDefault();if(drag&&drag.from==='sel'){list.splice(drag.i,1);draw()}drag=null});
+  var box=el('div',{class:'bd sdlg',style:'width:720px;max-width:94vw'},[
+    el('div',{class:'sl-cols'},[
+      el('div',{class:'sl-col'},[el('div',{class:'sl-title',text:'Columns'}),availBox]),
+      el('div',{class:'sl-col sl-wide'},[el('div',{class:'sl-title',text:'Sort by (in this order)'}),selBox])]),
+    el('div',{class:'sl-note',text:'Drag columns from the left to the right. The first column is sorted first; the next ones break ties. Drag a row up or down to change the order. Remove all rows to return to the default sorting.'})]);
+  draw();
   openDialog('Sort',box,[{text:'OK',pri:true,fn:function(){
-    fields.forEach(function(f){var cf=cfgOf(f.id);delete cf.sort;delete cf.sorts});
-    levels.forEach(function(l){var cf=cfgOf(l.fid);(cf.sorts=cf.sorts||[]).push({by:l.by,key:l.by?l.key:null,dir:l.dir})});
-    if(flBox){var fit=S.values.filter(function(v){return v.id===fl.by})[0];if(fl.on&&fit)flatCore(fit,fl.dir,fl.key);else if(S.flatSort)flatCore(null)}
-    syncChrome();changed('build');
-  }},{text:'Cancel'}]);
-  var st=document.createElement('style');st.textContent='.sdlg td{padding:4px 6px;border-bottom:1px solid #eee;vertical-align:top}.sdlg tr{cursor:default}.sdlg tr.sel{background:#e4f1e9}.sdlg select{width:100%}';box.appendChild(st);
+    flatCore(null);syncChrome();
+    setSortList(list);changed('build');
+  }},{text:'Remove all sorting',fn:function(){flatCore(null);syncChrome();setSortList([]);changed('build')}},{text:'Cancel'}]);
+  var st=document.createElement('style');st.textContent=
+    '.sdlg .sl-cols{display:flex;gap:12px;height:340px}.sdlg .sl-col{flex:0 0 240px;display:flex;flex-direction:column;min-height:0}.sdlg .sl-col.sl-wide{flex:1 1 auto}'+
+    '.sdlg .sl-title{font-weight:600;color:#2f6b48;margin-bottom:4px}'+
+    '.sdlg .sl-list{flex:1 1 auto;min-height:0;overflow:auto;border:1px solid #cdd8d1;border-radius:6px;background:#fff;padding:4px}'+
+    '.sdlg .sl-sel.over{border-color:#217346;background:#f1f8f4}'+
+    '.sdlg .sl-head{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:#7a8a80;margin:6px 4px 2px}'+
+    '.sdlg .sl-item{display:flex;align-items:center;gap:6px;padding:4px 6px;border-radius:5px;cursor:grab;white-space:nowrap}.sdlg .sl-item:hover{background:#eef6f1}'+
+    '.sdlg .sl-item.used{opacity:.4;cursor:default}.sdlg .sl-item .sl-t{overflow:hidden;text-overflow:ellipsis}.sdlg .sl-item small{color:#8a958e;margin-left:auto}'+
+    '.sdlg .sl-grip{color:#9aa79f;font-size:11px;letter-spacing:-2px;flex:none}'+
+    '.sdlg .sl-row{display:flex;align-items:center;gap:8px;padding:6px 8px;margin-bottom:4px;border:1px solid #d6dfd9;border-radius:6px;background:#fafcfb;cursor:grab}'+
+    '.sdlg .sl-no{flex:none;width:18px;height:18px;border-radius:9px;background:#217346;color:#fff;font-size:11px;text-align:center;line-height:18px}'+
+    '.sdlg .sl-main{flex:1 1 auto;min-width:0}.sdlg .sl-nm{font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}'+
+    '.sdlg .sl-ctl{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px}.sdlg .sl-ctl select{width:auto;max-width:230px}'+
+    '.sdlg .sl-x{flex:none;border:0;background:none;color:#8a958e;cursor:pointer;font-size:13px;padding:2px 5px}.sdlg .sl-x:hover{color:#a4262c}'+
+    '.sdlg .sl-empty{color:#8a958e;padding:14px 10px;text-align:center}.sdlg .sl-note{color:#777;font-size:11.5px;margin-top:8px}';
+  box.appendChild(st);
 }
 function columnHeaderLines(col){
   var pv=PV,nh=Grid.G.nh,out=[];
@@ -2571,25 +2632,19 @@ async function copyColumn(col,distinct){
   }catch(e){showError(e)}
 }
 function cfNew(extra){return Object.assign({id:nid('cf'),type:'cell',pct:false,itemId:'all',scope:'leaf',eval:'total',op:'gt',v1:'',v2:'',n:10,fill:'#FFC7CE',color:'#9C0006',bold:false,barColor:'#5B9BD5',scale:'gyr',iconSet:'arrows',reverse:false},extra)}
-function valueMenu(it,cv,x,y,drill,sc,flatKey){
-  var nm=itemName(it),num=cv&&cv.num!=null?+((cv.pct?cv.num*100:cv.num).toPrecision(12)):null,txt=cv&&cv.text?cv.text:'';
-  var base={itemId:it.id},v=num==null?'':String(num);
-  var open=function(o){return function(){openCfDialog(cfNew(Object.assign({},base,o)),null)}};
-  var items=[{head:nm+(txt?': '+txt:'')},{text:'Number Format\u2026',fn:function(){openFormatDialog(it,cv&&cv.num)}}];
-  if(sc)items.push('-',{text:'Sort Largest to Smallest',fn:function(){quickSort(sc.fid,'desc',it.id,sc.key)}},{text:'Sort Smallest to Largest',fn:function(){quickSort(sc.fid,'asc',it.id,sc.key)}},{text:'Sort\u2026',fn:function(){openSortDialog({fid:sc.fid,by:it.id,key:sc.key,dir:'desc'})}});
-  if(flatKey!==undefined&&PV)flatMenuItems(it,flatKey,PV.nR).forEach(function(m){items.push(m)});
-  items.push('-');
-  if(num!=null)items.push(
-    {text:'Highlight cells greater than '+txt+'\u2026',fn:open({type:'cell',op:'gt',v1:v})},
-    {text:'Highlight cells less than '+txt+'\u2026',fn:open({type:'cell',op:'lt',v1:v})},
-    {text:'Highlight cells equal to '+txt+'\u2026',fn:open({type:'cell',op:'eq',v1:v})},
-    {text:'Hide rows where '+nm+' is below '+txt+'\u2026',fn:open({type:'hide',op:'lt',v1:v})},'-');
-  items.push({text:'Top / Bottom Rules\u2026',fn:open({type:'top'})},
-    {text:'Data Bars\u2026',fn:open({type:'bar'})},
-    {text:'Color Scales\u2026',fn:open({type:'scale'})},
-    {text:'Icon Sets\u2026',fn:open({type:'icons'})},'-',
-    {text:'Manage Rules\u2026',fn:openCfManager});
-  if(drill)items.push('-',{text:'Show Details\u2026',fn:drill});
+function sortItemsFor(it,key){
+  var txt=!!(AGG[it.agg]&&AGG[it.agg].txt),w=txt?['A to Z','Z to A']:['Smallest to Largest','Largest to Smallest'];
+  return [{text:'Sort '+w[0],fn:function(){quickSort(null,'asc',it.id,key)}},
+    {text:'Sort '+w[1],fn:function(){quickSort(null,'desc',it.id,key)}},
+    {text:'Sort…',fn:function(){openSortDialog({by:it.id,key:key,dir:'desc'})}}];
+}
+function valueMenu(it,cv,x,y,drill,sc){
+  var nm=itemName(it),txt=cv&&cv.text?cv.text:'';
+  var items=[{head:nm+(txt?': '+txt:'')}];
+  if(sc)items.push.apply(items,sortItemsFor(it,sc.key));
+  items.push('-',{text:'Add condition…',fn:function(){openCfDialog(cfNew({itemId:it.id}),null)}});
+  if(drill)items.push({text:'Show Details…',fn:drill});
+  items.push('-',{text:'Number Format…',fn:function(){openFormatDialog(it,cv&&cv.num)}});
   showMenu(items,x,y);
 }
 function extraFilterIds(){return S.fields.filter(function(f){return !f.custom&&S.filters.indexOf(f.id)<0&&fieldFiltered(f.id)}).map(function(f){return f.id})}
@@ -3546,7 +3601,7 @@ var tabs=[],curTab=null,tabSeq=0;
 function newTabObj(name){var n=++tabSeq;return {id:n,name:name||('Sheet'+n),auto:!name,S:freshState(),PV:null,dc:{},scroll:{x:0,y:0},dirty:false,pend:null}}
 function syncChrome(){
   var has=S.files.length>0;
-  ['bRefresh','bLayout','bTot','bLevels','bExport','bCalc','bCF','bWbSave'].forEach(function(id){$('#'+id).disabled=!has});
+  ['bRefresh','bLayout','bTot','bLevels','bSort','bExport','bCalc','bCF','bWbSave'].forEach(function(id){$('#'+id).disabled=!has});
   $('#sfile').textContent=S.label||'';$('#sfile').title=S.label||'';
   document.title=(S.files.length?S.files[0].name+' – ':'')+'Parquet Pivot';
   $('#fsrct').textContent=srcLabel(S.files);$('#fsrc').hidden=!(has&&REG.length>1);$('#fsrc').title='Data source: '+S.files.map(function(f){return f.name}).join(', ')+'\nClick to switch';
@@ -4817,7 +4872,7 @@ function calcMenu(x,y){
 var CF_SCALES={gyr:{n:'Green – Yellow – Red',c:['#63BE7B','#FFEB84','#F8696B']},ryg:{n:'Red – Yellow – Green',c:['#F8696B','#FFEB84','#63BE7B']},wg:{n:'White – Green',c:['#FFFFFF','#63BE7B']},wr:{n:'White – Red',c:['#FFFFFF','#F8696B']},bwr:{n:'Blue – White – Red',c:['#5A8AC6','#FCFCFF','#F8696B']},rwb:{n:'Red – White – Blue',c:['#F8696B','#FCFCFF','#5A8AC6']}};
 var CF_ICONS={arrows:{n:'3 Arrows',g:['▼','▶','▲'],c:['#E5484D','#F5A524','#2E9F5B']},traffic:{n:'3 Traffic Lights',g:['●','●','●'],c:['#E5484D','#F5C400','#2E9F5B']},symbols:{n:'3 Symbols',g:['✖','!','✔'],c:['#E5484D','#F5A524','#2E9F5B']}};
 var CF_OPS=[['gt','Greater than'],['ge','Greater than or equal to'],['lt','Less than'],['le','Less than or equal to'],['eq','Equal to'],['ne','Not equal to'],['between','Between'],['notbetween','Not between']];
-var CF_TYPES=[['cell','Highlight cells – cell value'],['hide','Hide rows when condition is met'],['top','Top N items'],['topp','Top N %'],['bottom','Bottom N items'],['bottomp','Bottom N %'],['bar','Data bars'],['scale','Color scale'],['icons','Icon set']];
+var CF_TYPES=[['cell','Highlight cells – cell value'],['hide','Show only rows that meet the condition'],['top','Top N items'],['topp','Top N %'],['bottom','Bottom N items'],['bottomp','Bottom N %'],['bar','Data bars'],['scale','Color scale'],['icons','Icon set']];
 var CF_SCOPES=[['leaf','Values only (no totals)'],['sub','Values and subtotals'],['all','Everything, incl. grand totals']];
 function hexRgb(h){h=h.replace('#','');return [parseInt(h.slice(0,2),16),parseInt(h.slice(2,4),16),parseInt(h.slice(4,6),16)]}
 function rgbHex(c){return '#'+c.map(function(v){v=Math.max(0,Math.min(255,Math.round(v)));return (v<16?'0':'')+v.toString(16)}).join('')}
@@ -4827,7 +4882,7 @@ function cfItemName(r){if(r.itemId==='all')return 'all measures';var it=S.values
 function cfDescribe(r){
   var t=cfTypeKey(r),s;
   if(t==='hide'){var oo=CF_OPS.filter(function(o){return o[0]===r.op})[0];
-    return 'Hide rows where '+({total:'the row total of ',any:'any value of ',all:'every value of '}[r.eval]||'')+cfItemName(r)+' is '+(oo?oo[1].toLowerCase():r.op)+' '+r.v1+(r.op==='between'||r.op==='notbetween'?' and '+r.v2:'')+(r.scope==='sub'?' (incl. subtotal rows)':r.scope==='prune'?' (and subtotals left empty)':'')}
+    return (r.show?'Show only rows where ':'Hide rows where ')+({total:'the row total of ',any:'any value of ',all:'every value of '}[r.eval]||'')+cfItemName(r)+' is '+(oo?oo[1].toLowerCase():r.op)+' '+r.v1+(r.op==='between'||r.op==='notbetween'?' and '+r.v2:'')+(r.scope==='sub'?' (incl. subtotal rows)':r.scope==='prune'?' (and subtotals left empty)':'')}
   if(t==='cell'){var o=CF_OPS.filter(function(o){return o[0]===r.op})[0];s='Cell value '+(o?o[1].toLowerCase():r.op)+' '+r.v1+(r.op==='between'||r.op==='notbetween'?' and '+r.v2:'')}
   else if(t==='bar')s='Data bars';else if(t==='scale')s='Color scale: '+CF_SCALES[r.scale].n;else if(t==='icons')s='Icon set: '+CF_ICONS[r.iconSet].n+(r.reverse?' (reversed)':'');
   else s=(r.type==='top'?'Top ':'Bottom ')+r.n+(r.pct?'%':' items');
@@ -4904,6 +4959,10 @@ function cfStyle(pv,j,rec,nd,cv){
 
 function openCfDialog(rule,onDone){
   var edit=!!(rule&&S.cf.some(function(x){return x.id===rule.id}));
+  if(rule&&rule.type==='hide'&&!rule.show){ // older "hide rows" rule: show the opposite condition (same result)
+    var NEG={gt:'le',ge:'lt',lt:'ge',le:'gt',eq:'ne',ne:'eq',between:'notbetween',notbetween:'between'};
+    rule=Object.assign({},rule,{show:true,op:NEG[rule.op]||rule.op,eval:{any:'all',all:'any'}[rule.eval]||rule.eval});
+  }
   rule=rule||{id:nid('cf'),type:'cell',pct:false,itemId:'all',scope:'leaf',eval:'total',op:'gt',v1:'',v2:'',n:10,fill:'#FFC7CE',color:'#9C0006',bold:false,barColor:'#5B9BD5',scale:'gyr',iconSet:'arrows',reverse:false};
   var typeSel=el('select');CF_TYPES.forEach(function(o){var e=el('option',{value:o[0],text:o[1]});if(o[0]===cfTypeKey(rule))e.selected=true;typeSel.appendChild(e)});
   var itemSel=el('select');itemSel.appendChild(el('option',{value:'all',text:'All measures'}));S.values.forEach(function(it){var e=el('option',{value:it.id,text:itemName(it)});if(it.id===rule.itemId)e.selected=true;itemSel.appendChild(e)});
@@ -4933,10 +4992,10 @@ function openCfDialog(rule,onDone){
     icons:[el('label',{text:'Icon set:'}),icSel,el('label',{style:'display:flex;gap:6px;align-items:center'},[rev,'Reverse icon order'])]
   };
   var secs={};Object.keys(rows).forEach(function(k){secs[k]=el('div',null,rows[k])});
-  secs.hide=el('div',null,[el('label',{text:'Hide the row when the condition is met on:'}),evSel,el('label',{text:'Rows affected:'}),scopeH,
-    el('div',{style:'color:#8a5a00;background:#fff6dc;border:1px solid #e8d49a;padding:6px 8px;margin-top:8px;font-size:11.5px',text:'Hidden rows are only removed from the display (and from copy/export). Totals and subtotals still include them. A banner above the grid shows that rows are hidden.'})]);
+  secs.hide=el('div',null,[el('label',{text:'Show the row when the condition is met on:'}),evSel,el('label',{text:'Rows affected:'}),scopeH,
+    el('div',{style:'color:#8a5a00;background:#fff6dc;border:1px solid #e8d49a;padding:6px 8px;margin-top:8px;font-size:11.5px',text:'Rows that do not meet the condition are only removed from the display (and from copy/export). Totals and subtotals still include them. A banner above the grid shows that rows are hidden.'})]);
   var upd=function(){var t=typeSel.value;
-    cellLbl.textContent=t==='hide'?'Hide rows when the value of the measure is:':'Format cells that are:';secs.cell.style.display=(t==='cell'||t==='hide')?'':'none';secs.hide.style.display=t==='hide'?'':'none';scopeBox.style.display=t==='hide'?'none':'';if(t==='hide'&&itemSel.value==='all'&&S.values.length)itemSel.value=S.values[0].id;secs.n.style.display=/^(top|bottom)/.test(t)?'':'none';secs.fmt.style.display=(t==='cell'||/^(top|bottom)/.test(t))?'':'none';
+    cellLbl.textContent=t==='hide'?'Show only rows where the value of the measure is:':'Format cells that are:';secs.cell.style.display=(t==='cell'||t==='hide')?'':'none';secs.hide.style.display=t==='hide'?'':'none';scopeBox.style.display=t==='hide'?'none':'';if(t==='hide'&&itemSel.value==='all'&&S.values.length)itemSel.value=S.values[0].id;secs.n.style.display=/^(top|bottom)/.test(t)?'':'none';secs.fmt.style.display=(t==='cell'||/^(top|bottom)/.test(t))?'':'none';
     secs.bar.style.display=t==='bar'?'':'none';secs.scale.style.display=t==='scale'?'':'none';secs.icons.style.display=t==='icons'?'':'none';
     v2.style.display=(opSel.value==='between'||opSel.value==='notbetween')?'':'none'};
   typeSel.addEventListener('change',upd);opSel.addEventListener('change',upd);upd();
@@ -4945,11 +5004,11 @@ function openCfDialog(rule,onDone){
     el('label',{text:'Rule type:'}),typeSel,el('label',{text:'Apply to measure:'}),itemSel,scopeBox,
     secs.cell,secs.hide,secs.n,secs.fmt,secs.bar,secs.scale,secs.icons,err,
     el('div',{style:'color:#777;font-size:11.5px;margin-top:10px',text:'Rules are evaluated on the displayed values. Top/bottom, data bars, color scales and icon sets rank the cells within the chosen scope.'})]);
-  openDialog(edit?'Edit Formatting Rule':'New Formatting Rule',body,[{text:'OK',pri:true,fn:function(){
+  openDialog(edit?'Edit Condition':'New Condition',body,[{text:'OK',pri:true,fn:function(){
     var t=typeSel.value,r=Object.assign({},rule);
     r.type=t.replace(/p$/,'');r.pct=/p$/.test(t);if(t==='cell'||t==='bar'||t==='scale'||t==='icons'){r.pct=false}
     r.itemId=itemSel.value;r.scope=scopeSel.value;
-    if(t==='hide'){r.pct=false;r.scope=scopeH.value;r.eval=evSel.value;if(r.itemId==='all'){dlgError(err,'Choose a specific measure for a Hide rows rule.');return false}}
+    if(t==='hide'){r.pct=false;r.show=true;r.scope=scopeH.value;r.eval=evSel.value;if(r.itemId==='all'){dlgError(err,'Choose a specific measure for this condition.');return false}}
     if(t==='cell'||t==='hide'){
       r.op=opSel.value;r.v1=v1.value.trim();r.v2=v2.value.trim();
       if(r.v1===''||isNaN(Number(r.v1))||((r.op==='between'||r.op==='notbetween')&&(r.v2===''||isNaN(Number(r.v2))))){dlgError(err,'Enter numeric value(s). For "% of" measures type percentages as shown (e.g. 25 for 25%).');return false}
@@ -4965,30 +5024,33 @@ function openCfManager(){
   var d=null,close=function(){if(d&&d.parentNode&&d.parentNode.parentNode)d.parentNode.remove()};
   var draw=function(){
     box.innerHTML='';
-    if(!S.cf.length)box.appendChild(el('div',{style:'color:#777',text:'No formatting rules. Use Conditional Formatting ▾ New Rule.'}));
+    box.appendChild(el('div',{style:'display:flex;align-items:center;gap:10px;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid #d6dfd9'},[
+      el('button',{class:'btn pri',text:'+ Add condition\u2026',onclick:function(){close();openCfDialog(cfNew({}),openCfManager)}}),
+      el('span',{style:'color:#777;font-size:11.5px',text:'Highlight cells, show only certain rows, top/bottom, data bars, color scales or icon sets.'})]));
+    if(!S.cf.length)box.appendChild(el('div',{style:'color:#777;padding:8px 0',text:'There are no conditions yet.'}));
     S.cf.forEach(function(r,i){
       var sw=el('span',{style:'display:inline-block;width:14px;height:14px;border:1px solid #bbb;margin-right:8px;vertical-align:middle;background:'+(r.type==='bar'?r.barColor:(r.type==='scale'?'linear-gradient(90deg,'+CF_SCALES[r.scale].c.join(',')+')':(r.type==='icons'?'#fff':(r.type==='hide'?'#e8a2a8':r.fill))))});
       box.appendChild(el('div',{style:'display:flex;gap:6px;align-items:center;border-bottom:1px solid #eee;padding:6px 0'},[
         el('div',{style:'flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap',title:cfDescribe(r)},[sw,cfDescribe(r)]),
-        el('button',{class:'btn',text:'↑',disabled:i===0,onclick:function(){var x=S.cf.splice(i,1)[0];S.cf.splice(i-1,0,x);cfChanged();draw()}}),
-        el('button',{class:'btn',text:'↓',disabled:i===S.cf.length-1,onclick:function(){var x=S.cf.splice(i,1)[0];S.cf.splice(i+1,0,x);cfChanged();draw()}}),
+        el('button',{class:'btn',text:'\u2191',title:'Move up',disabled:i===0,onclick:function(){var x=S.cf.splice(i,1)[0];S.cf.splice(i-1,0,x);cfChanged();draw()}}),
+        el('button',{class:'btn',text:'\u2193',title:'Move down',disabled:i===S.cf.length-1,onclick:function(){var x=S.cf.splice(i,1)[0];S.cf.splice(i+1,0,x);cfChanged();draw()}}),
         el('button',{class:'btn',text:'Edit',onclick:function(){close();openCfDialog(r,openCfManager)}}),
         el('button',{class:'btn',text:'Delete',onclick:function(){S.cf.splice(i,1);cfChanged();draw()}})]));
     });
-    box.appendChild(el('div',{style:'color:#777;font-size:11.5px;margin-top:8px',text:'Later rules take precedence when they set the same property.'}));
+    if(S.cf.length)box.appendChild(el('div',{style:'color:#777;font-size:11.5px;margin-top:8px',text:'Later conditions take precedence when they set the same property.'}));
   };
-  draw();d=openDialog('Manage Formatting Rules',box,[{text:'Close'}]);
+  draw();d=openDialog('Manage Conditions',box,[{text:'Close'}]);
 }
 function cfMenu(x,y){
   var quick=function(t,extra){return function(){openCfDialog(cfNew(extra),null)}};
-  showMenu([{text:'Highlight Cells Rules…',fn:quick('cell',{type:'cell'})},
-    {text:'Hide Rows Rule…',fn:quick('hide',{type:'hide'})},
-    {text:'Top / Bottom Rules…',fn:quick('top',{type:'top'})},
+  showMenu([{text:'Highlight Cells…',fn:quick('cell',{type:'cell'})},
+    {text:'Show Only Rows Where…',fn:quick('hide',{type:'hide',show:true})},
+    {text:'Top / Bottom…',fn:quick('top',{type:'top'})},
     {text:'Data Bars…',fn:quick('bar',{type:'bar'})},
     {text:'Color Scales…',fn:quick('scale',{type:'scale'})},
     {text:'Icon Sets…',fn:quick('icons',{type:'icons'})},'-',
-    {text:'Manage Rules…',fn:openCfManager},
-    {text:'Clear All Rules',dis:!S.cf.length,fn:function(){S.cf=[];cfChanged()}}],x,y);
+    {text:'Manage Conditions…',fn:openCfManager},
+    {text:'Clear All Conditions',dis:!S.cf.length,fn:function(){S.cf=[];cfChanged()}}],x,y);
 }
 /* ====================================================================== application settings */
 function applySettings(old){
@@ -5127,6 +5189,8 @@ function hideSelects(pv){
     if(r.eval==='all')sel='SELECT a.rid FROM '+T+' a WHERE a.cd='+nC+' AND '+rows+' GROUP BY a.rid HAVING bool_and(coalesce('+c+',false))';
     else if(r.eval==='any')sel='SELECT a.rid FROM '+T+' a WHERE a.cd='+nC+' AND '+rows+' AND ('+c+')';
     else sel='SELECT a.rid FROM '+T+' a WHERE a.cid='+pv.cid0+' AND '+rows+' AND ('+c+')';
+    // a "show only" rule: the rows to hide are the detail (or detail+subtotal) rows that do NOT meet the condition
+    if(r.show)sel='SELECT p.rid FROM '+pv.t.rdim+' p WHERE '+(r.scope==='sub'?'p.rd>0':'p.rd='+nR)+' AND p.rid NOT IN ('+sel+')';
     out.push(sel);
     if(r.scope==='prune'&&nR>1){
       // also hide every subtotal row (levels 1..nR-1) that has no visible detail row left below it
@@ -5149,11 +5213,11 @@ function renderHideBar(){
   bar.hidden=false;bar.innerHTML='';
   var n=PV&&PV.hidden!=null?PV.hidden:null;
   bar.appendChild(funnelEl());
-  bar.appendChild(el('b',{text:n==null?'Rows are filtered by rules':fmtInt(n)+' row'+(n===1?'':'s')+' hidden by rules'}));
+  bar.appendChild(el('b',{text:n==null?'Rows are filtered by conditions':fmtInt(n)+' row'+(n===1?'':'s')+' hidden by conditions'}));
   rules.forEach(function(r){
-    bar.appendChild(el('span',{class:'hchip',title:'Hide rows rule'},[el('span',{text:cfDescribe(r)}),el('i',{text:'✕',title:'Remove this rule',onclick:function(){S.cf=S.cf.filter(function(x){return x.id!==r.id});cfChanged()}})]));
+    bar.appendChild(el('span',{class:'hchip',title:'Row condition'},[el('span',{text:cfDescribe(r)}),el('i',{text:'✕',title:'Remove this condition',onclick:function(){S.cf=S.cf.filter(function(x){return x.id!==r.id});cfChanged()}})]));
   });
-  bar.appendChild(el('a',{class:'hlnk',text:'Manage rules…',onclick:openCfManager}));
+  bar.appendChild(el('a',{class:'hlnk',text:'Manage conditions…',onclick:openCfManager}));
   bar.appendChild(el('span',{class:'hnote',text:'(totals still include hidden rows)'}));
 }
 
@@ -5398,6 +5462,7 @@ function wire(){
       {text:'Show Grand Totals for Rows',chk:S.grandRows,fn:function(){S.grandRows=!S.grandRows;changed('vis')}},{text:'Show Grand Totals for Columns',chk:S.grandCols,fn:function(){S.grandCols=!S.grandCols;changed('render')}},
       '-',{head:'Item labels'},
       {text:'Repeat All Item Labels',chk:!!S.repeat,fn:function(){S.repeat=!S.repeat;changed('render')}}],p.x,p.y)};
+  $('#bSort').onclick=function(){openSortDialog()};
   $('#bLevels').onclick=function(){var p=btnPos('bLevels');if(!PV)return;
     var it=[];
     if(PV.nR>1)it.push({head:'Rows'}),it.push.apply(it,levelItems('rows'));
@@ -5405,9 +5470,11 @@ function wire(){
     if(!it.length)it.push({head:'Add more than one field to Rows or Columns'});
     showMenu(it,p.x,p.y)};
   $('#bExport').onclick=function(){var p=btnPos('bExport');showMenu([{head:'Export Data'},{text:'To clipboard',fn:copyAll},{text:'To Excel (.xlsx)',fn:exportXlsx},{text:'To CSV (.csv)',fn:exportCsv},{text:'To Parquet (.parquet)',fn:exportParquet},{head:'Export Report'},{text:'To .ppview file',fn:exportReportFile}],p.x,p.y)};
-  $('#bWbNew').onclick=function(){window.open(location.href.split('#')[0],'_blank')};
+  $('#bWbNew').onclick=function(){var p=btnPos('bWbNew');showMenu([
+    {text:'New report (opens in a new window)',fn:function(){window.open(location.href.split('#')[0],'_blank')}},
+    {text:'New sheet (in this report)',fn:function(){addTab()}}],p.x,p.y)};
   $('#bWbOpen').onclick=function(){var p=btnPos('bWbOpen');showMenu([{text:'Open report\u2026',fn:openLoadViews},{text:'Import report from file\u2026',fn:pickViewFile}],p.x,p.y)};
-  $('#soNew').onclick=async function(){try{await DB.ready}catch(e){}var r=await pickOne('Select a data file for the new report');
+  $('#soNew').onclick=async function(){try{await DB.ready}catch(e){}var r=await pickOne('Select a data file (Parquet, CSV, TSV, TXT, JSON, JSONL, NDJSON or Excel .xlsx)');
     if(r&&r.files.length){REPORT={name:'Untitled report',source:null,id:null,handle:null,fileName:'',dirty:false};syncReportBar();openFiles(r.files,{handles:r.handles})}};
   $('#soSql').onclick=async function(){try{await DB.ready}catch(e){}
     if(!DB.native){alert('Creating a report from SQL needs the native engine, because only it can read files by full path.\nStart the application with start-native.cmd.');return}
