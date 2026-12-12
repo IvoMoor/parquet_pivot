@@ -440,6 +440,7 @@ input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0 6px 0 0;v
       </div><div class="gl">Workbook</div></div>
       <div class="grp"><div class="btns">
         <button class="rb" id="bOpen" title="Data sources of this report: add, edit or remove files, or create a SQL view"><svg viewBox="0 0 26 26"><path d="M4 6c0-2 18-2 18 0v14c0 2-18 2-18 0z"/><path d="M4 6c0 2 18 2 18 0M4 13c0 2 18 2 18 0"/></svg><span class="lb">Data<br>Manager</span></button>
+        <button class="rb" id="bChangeSrc" disabled title="Use another data file for this report (e.g. the next period): the layout stays, fields are matched by name"><svg viewBox="0 0 26 26"><path d="M5 5h9l4 4v6"/><path d="M5 5v16h8"/><path d="M15 21h7M19 17l3 4-3 4" transform="translate(-1 -3)"/></svg><span class="lb">Change<br>Data File</span></button>
         <button class="rb" id="bRefresh" disabled><svg viewBox="0 0 26 26"><path d="M21 13a8 8 0 1 1-3-6.2"/><path d="M21 3v5h-5"/></svg><span class="lb">Refresh</span></button>
       </div><div class="gl">Data</div></div>
       <div class="grp"><div class="btns">
@@ -3630,10 +3631,10 @@ var tabs=[],curTab=null,tabSeq=0;
 function newTabObj(name){var n=++tabSeq;return {id:n,name:name||('Sheet'+n),auto:!name,S:freshState(),PV:null,dc:{},scroll:{x:0,y:0},dirty:false,pend:null}}
 function syncChrome(){
   var has=S.files.length>0;
-  ['bRefresh','bLayout','bTot','bLevels','bSort','bExport','bCalc','bCF','bWbSave'].forEach(function(id){$('#'+id).disabled=!has});
+  ['bRefresh','bChangeSrc','bLayout','bTot','bLevels','bSort','bExport','bCalc','bCF','bWbSave'].forEach(function(id){$('#'+id).disabled=!has});
   $('#sfile').textContent=S.label||'';$('#sfile').title=S.label||'';
   document.title=(S.files.length?S.files[0].name+' – ':'')+'Parquet Pivot';
-  $('#fsrct').textContent=srcLabel(S.files);$('#fsrc').hidden=!(has&&REG.length>1);$('#fsrc').title='Data source: '+S.files.map(function(f){return f.name}).join(', ')+'\nClick to switch';
+  $('#fsrct').textContent=srcLabel(S.files);$('#fsrc').hidden=!has;$('#fsrc').title='Data source: '+S.files.map(function(f){return f.name}).join(', ')+'\nClick to switch';
   $('#defer').checked=!!S.defer;
   var show=has&&(paneOn||!inAnyLayout());$('#fieldpane').classList.toggle('hide',!show);$('#fpOpen').hidden=!(has&&!show);
   $('#sinfo').textContent=engineLabel();
@@ -5327,12 +5328,33 @@ async function switchSource(files,handles,opts){
   var old=S.files.length?S.byId:null,st=S.files.length?serializeState(S):null;
   await openFiles(files,{tab:curTab,state:st,handles:handles,remapFrom:old,quiet:opts.quiet});
 }
+// Use another data file for the report (e.g. the next period): the layout stays, fields are matched by name.
+// Other sheets that use the same file can be switched along with this one.
+async function changeDataFile(){
+  if(!S.files.length)return;
+  try{await DB.ready}catch(e){}
+  var cur=S.files[0],fmt=(!cur.query&&fmtOf(cur.name))||null;
+  var r=await pickOne('Select the data file to use for this report (fields are matched by name)',fmt);
+  if(!r||!r.files.length)return;
+  var oldFiles=S.files.slice(),orig=curTab;
+  var same=function(t){var fs=(t===curTab?S:t.S).files;return t!==orig&&fs.length===oldFiles.length&&fs.every(function(f,i){return !f.query&&!oldFiles[i].query&&sameFileRef(f,oldFiles[i])})};
+  var others=tabs.filter(same),all=false;
+  if(others.length){
+    var ans=await new Promise(function(res){
+      openDialog('Change data file',el('div',{class:'bd',style:'width:460px;max-width:94vw'},[el('div',{text:others.length+' other sheet'+(others.length===1?'':'s')+' ('+others.map(function(t){return t.name}).join(', ')+') use the same data file as this sheet. Switch them to \u201C'+r.files[0].name+'\u201D as well?'})]),
+        [{text:'Cancel',fn:function(){res(null)}},{text:'This sheet only',fn:function(){res('one')}},{text:'All these sheets',pri:true,fn:function(){res('all')}}],'keep')});
+    if(!ans)return;all=ans==='all';
+  }
+  if(all){for(var i=0;i<others.length;i++){await switchTab(others[i]);await switchSource(r.files,r.handles)}
+    if(curTab!==orig)await switchTab(orig)}
+  await switchSource(r.files,r.handles);
+}
 /* Registered data files: the files known to this workbook. Every sheet uses one of them as its data source
    (chosen with the drop-down on top of the field list); files that are opened anywhere are registered automatically. */
 var REG=[];
 function regKey(f){return f.query?'sql:'+f.name:(f.path||(f.name+'|'+(f.size||0)))}
 function regAdd(f){if(!REG.some(function(x){return regKey(x)===regKey(f)}))REG.push(f)}
-function syncSrcBtn(){var b=document.getElementById('fsrc');if(b)b.hidden=!(S.files.length>0&&REG.length>1)}
+function syncSrcBtn(){var b=document.getElementById('fsrc');if(b)b.hidden=!(S.files.length>0)}
 // where is a registered file used? directly as the data source of a sheet, or indirectly through a SQL view (used by a sheet or registered itself)
 function sameFileRef(a,b){var np=function(p){return String(p).split(String.fromCharCode(92)).join('/')};return a.name===b.name&&(!a.path||!b.path||np(a.path)===np(b.path))}
 function fileUsage(f){
@@ -5436,6 +5458,9 @@ async function openDataSources(){
       var use=fileUsage(f),users=use.all;
       var sheetBtn=el('button',{class:'btn ds-b',title:'Open a new sheet that uses this data file',html:'<svg viewBox="0 0 16 16"><path d="M3 2h7l3 3v9H3z"/><path d="M10 2v3h3M8 8v4M6 10h4"/></svg><span>Create new sheet</span>',onclick:function(e){e.stopPropagation();newSheet(f)}});
       var editBtn=f.query?el('button',{class:'btn ds-b',title:'Edit the SQL of this view',html:'<svg viewBox="0 0 16 16"><path d="M3 13l1-3 7-7 2 2-7 7z"/><path d="M10 4l2 2"/></svg><span>Edit SQL</span>',onclick:function(e){e.stopPropagation();close();openSqlManager({edit:f})}}):null;
+      var isCur=regIsCurrent(f);
+      var useBtn=el('button',{class:'btn ds-b',title:isCur?'This sheet already uses this data source':'Use this data file as the data source of the current sheet (the layout is kept, fields are matched by name)',html:'<svg viewBox="0 0 16 16"><path d="M2 5h10M9 2l3 3-3 3"/><path d="M14 11H4M7 8l-3 3 3 3"/></svg><span>Use for this sheet</span>',onclick:function(e){e.stopPropagation();close();switchSource([f],null)}});
+      if(isCur||!S.files.length)useBtn.disabled=true;
       var prevBtn=el('button',{class:'btn ds-b',title:'Show the first 100 rows of this data file',html:'<svg viewBox="0 0 16 16"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8z"/><circle cx="8" cy="8" r="2"/></svg><span>Preview Data</span>',onclick:function(e){e.stopPropagation();previewData(f)}});
       var profBtn=el('button',{class:'btn ds-b',title:'Quick data profile: columns, types, null %, distinct count, min/max, average and quartiles',html:'<svg viewBox="0 0 16 16"><path d="M2 14V8M6 14V3M10 14V6M14 14V10"/></svg><span>Profile</span>',onclick:function(e){e.stopPropagation();previewData(f,true)}});
       var delBtn=el('button',{class:'btn ds-x',title:users.length?'Cannot be removed: still used by '+users.join(', '):'Remove this data file from the list',html:'<svg viewBox="0 0 16 16"><path d="M3.5 3.5l9 9m0-9l-9 9"/></svg>',onclick:function(e){e.stopPropagation();removeFile(f)}});
@@ -5444,7 +5469,7 @@ async function openDataSources(){
         el('span',{class:'ficon '+fm,text:f.query?'SQL':ICO[fm]||'PQ'}),
         el('div',{style:'flex:1;min-width:0'},[el('div',{class:'nm',style:'font-weight:600',text:f.name}),el('div',{class:'fd-hint',style:'overflow:hidden;text-overflow:ellipsis;white-space:nowrap',title:where,text:where}),
           users.length?el('div',{class:'fd-hint',style:'color:#217346',text:'In use: '+users.join(', ')}):null]),
-        editBtn,prevBtn,profBtn,sheetBtn,delBtn]);
+        editBtn,useBtn,prevBtn,profBtn,sheetBtn,delBtn]);
       row.addEventListener('dblclick',function(){newSheet(f)});
       list.appendChild(row);
     });
@@ -5452,6 +5477,7 @@ async function openDataSources(){
   var REGI='<svg viewBox="0 0 16 16"><path d="M8 3v10M3 8h10"/></svg>',SQLI='<svg viewBox="0 0 16 16"><path d="M3 4c0-1.5 10-1.5 10 0v8c0 1.5-10 1.5-10 0z"/><path d="M3 4c0 1.5 10 1.5 10 0M3 8c0 1.5 10 1.5 10 0"/></svg>';
   var bar=el('div',{class:'ds-bar'},[
     el('button',{class:'btn pri ds-b',title:'Register one or more Parquet, CSV, JSON or Excel files',html:REGI+'<span>Register new file</span>',onclick:addFiles}),
+    el('button',{class:'btn ds-b',title:'Pick another data file and use it for this report instead of the current one (the layout is kept)',html:'<svg viewBox="0 0 16 16"><path d="M2 5h10M9 2l3 3-3 3"/><path d="M14 11H4M7 8l-3 3 3 3"/></svg><span>Change data file of this sheet\u2026</span>',onclick:function(){if(!S.files.length){say('Open a data file first.',true);return}close();changeDataFile()}}),
     el('button',{class:'btn ds-b',title:'Write SQL on top of the registered files (join, filter, …) and use the result as a data source',html:SQLI+'<span>Create SQL View (Advanced)</span>',onclick:function(){close();openSqlManager()}})]);
   var box=el('div',{class:'bd',style:'width:780px;max-width:94vw;height:400px'},[
     el('div',{class:'fd-hint',text:'Data files registered in this workbook. A sheet uses one of them as its data source – pick it with the drop-down above the field list.'}),bar,list,msg]);
@@ -5473,6 +5499,7 @@ function wire(){
   $('#fsrc').onclick=function(){
     var p=btnPos('fsrc'),it=[{head:'Data source of this sheet'}];
     REG.forEach(function(f){it.push({text:(f.query?'\u0192 ':'')+f.name,chk:regIsCurrent(f),fn:function(){if(!regIsCurrent(f))switchSource([f],null)}})});
+    it.push('-',{text:'Select another data file\u2026',fn:changeDataFile});
     showMenu(it,p.x,p.y)};
   $('#fpToggle').onclick=function(){setPane(false)};$('#fpOpen').onclick=function(){setPane(true)};
   $('#fsearch').oninput=renderFieldList;
@@ -5494,6 +5521,7 @@ function wire(){
   var si=$('#sinfo');si.title='Click (or right-click) for engine options: restart, exit, switch between Native and Browser engine';si.style.cursor='pointer';
   si.addEventListener('click',function(e){var r=si.getBoundingClientRect();engineMenu(r.left,r.top-150)});
   si.addEventListener('contextmenu',function(e){e.preventDefault();var r=si.getBoundingClientRect();engineMenu(r.left,r.top-150)});
+  $('#bChangeSrc').onclick=changeDataFile;
   $('#bSort').onclick=function(){openSortDialog()};
   $('#bLevels').onclick=function(){var p=btnPos('bLevels');if(!PV)return;
     var it=[];
