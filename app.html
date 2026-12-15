@@ -3695,8 +3695,20 @@ function renameTab(t,div){
   inp.addEventListener('click',function(e){e.stopPropagation()});inp.addEventListener('dblclick',function(e){e.stopPropagation()});
   span.replaceWith(inp);inp.focus();inp.select();
 }
+// show one sheet in a separate window (e.g. to compare two sheets side by side): the sheet is handed over as a one-sheet report
+function openTabInWindow(t){
+  try{
+    var o=serializeWorkspace([t]),key='pp_sheet_'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    localStorage.setItem(key,JSON.stringify(o));
+    var q='?sheet='+encodeURIComponent(key)+(/[?&]engine=browser/.test(location.search)?'&engine=browser':'');
+    var w=window.open(location.pathname+q,'_blank');
+    if(!w){localStorage.removeItem(key);setStatus('The browser blocked the new window. Allow pop-ups for this page.');return}
+    setTimeout(function(){try{localStorage.removeItem(key)}catch(e){}},120000);
+    setStatus('Sheet "'+t.name+'" opened in a new window. Changes there do not affect this sheet.');
+  }catch(e){showError(e)}
+}
 function tabMenu(t,x,y,div){
-  showMenu([{text:'Rename',fn:function(){renameTab(t,div)}},{text:'Duplicate',fn:function(){duplicateTab(t)}},'-',{text:'Close',fn:function(){closeTab(t)}},
+  showMenu([{text:'Rename',fn:function(){renameTab(t,div)}},{text:'Duplicate',fn:function(){duplicateTab(t)}},{text:'Open in new window',dis:!(t===curTab?S:t.S).files.length&&!t.pend,fn:function(){openTabInWindow(t)}},'-',{text:'Close',fn:function(){closeTab(t)}},
     {text:'Close other sheets',dis:tabs.length<2,fn:async function(){var others=tabs.filter(function(o){return o!==t});if(curTab!==t)await switchTab(t);for(var i=0;i<others.length;i++)await closeTab(others[i])}}],x,y);
 }
 function renderTabs(){
@@ -5605,6 +5617,12 @@ DB.ready.then(function(){
   Lib.load().then(function(){renderEmptyRecent(emptyMode==='open')});
   var q=[];try{q=new URLSearchParams(location.search).getAll('open')}catch(e){}
   if(q.length&&DB.native){try{history.replaceState(null,'',location.pathname)}catch(e){}openFiles(q.map(function(pth){return pseudoFile(pth)}),{})}
+  var sk=null;try{sk=new URLSearchParams(location.search).get('sheet')}catch(e){}
+  if(sk){
+    var raw=null;try{raw=localStorage.getItem(sk);localStorage.removeItem(sk)}catch(e){}
+    try{history.replaceState(null,'',location.pathname+(/[?&]engine=browser/.test(location.search)?'?engine=browser':''))}catch(e){}
+    if(raw){var so=JSON.parse(raw);openReport(so,{name:(so.tabs[0]&&so.tabs[0].name)||'Sheet'}).catch(showError)}
+  }
 }).catch(function(){});
 })();
 </script>
