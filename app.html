@@ -2354,7 +2354,7 @@ function openFilterDialog(fieldId){
     else if(isRange())items=st.ranges.map(function(r){return (r.from===''||r.from==null?'\u2026':r.from)+'   \u2192   '+(r.to===''||r.to==null?'\u2026':r.to)});
     else items=st.pats.map(function(p){return ({contains:'contains',begins:'begins with',ends:'ends with',wild:'matches'})[p.k]+' \u201C'+p.p+'\u201D'});
     var lim=Math.min(items.length,2000),frag=document.createDocumentFragment();
-    for(var i=0;i<lim;i++)frag.appendChild(el('div',{class:'fd-i cur'},[el('span',{text:items[i],title:items[i]}),el('i',{text:'\u2715',title:'Remove','data-i':i})]));
+    for(var i=0;i<lim;i++)frag.appendChild(el('div',{class:'fd-i cur',title:'Double-click to remove'},[el('span',{text:items[i],title:items[i]+'\n(double-click to remove)'}),el('i',{text:'\u2715',title:'Remove','data-i':i})]));
     if(!items.length)rightEl.appendChild(el('div',{class:'fd-empty',text:'Nothing chosen yet \u2013 no filter is applied.'}));
     rightEl.appendChild(frag);
     if(items.length>lim)rightEl.appendChild(el('div',{class:'fd-hint',text:'\u2026 and '+fmtInt(items.length-lim)+' more (use Remove all to start over)'}));
@@ -2362,10 +2362,16 @@ function openFilterDialog(fieldId){
     sum.textContent=({vin:'Only these members are shown.',vex:'These members are hidden.',rin:'Only members inside one of these ranges are shown.',rex:'Members inside one of these ranges are hidden.',pin:'Only members matching one of these patterns are shown.',pex:'Members matching one of these patterns are hidden.'})[st.mode];
     clearAllBtn.disabled=!items.length;
   };
-  rightEl.addEventListener('click',function(e){
-    var t=e.target.closest('i');if(!t)return;var i=+t.dataset.i;
+  var dropCur=function(i){
     if(isVals())st.vals.splice(i,1);else if(isRange())st.ranges.splice(i,1);else st.pats.splice(i,1);
     renderRight();if(isVals())renderLeft();
+  };
+  rightEl.addEventListener('click',function(e){
+    var t=e.target.closest('i');if(!t)return;dropCur(+t.dataset.i);
+  });
+  rightEl.addEventListener('dblclick',function(e){ // double-click a chosen member: remove it again
+    var row=e.target.closest('.fd-i.cur');if(!row||e.target.closest('i'))return;
+    dropCur(Array.prototype.indexOf.call(rightEl.querySelectorAll('.fd-i.cur'),row));
   });
   clearAllBtn.addEventListener('click',function(){if(isVals())st.vals=[];else if(isRange())st.ranges=[];else st.pats=[];renderRight();if(isVals())renderLeft()});
   // ---- actions
