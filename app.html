@@ -2716,7 +2716,9 @@ function renderFilters(){
   S.filters.forEach(function(id){
     var f=fld(id);
     box.appendChild(el('div',{class:'fchip'+(fieldFiltered(id)?' flt':'')+(fieldFiltered(id)&&filterNeg(id)?' neg':''),'data-pop':1,onclick:function(e){var r=e.currentTarget.getBoundingClientRect();openFieldMenu(id,r.left,r.bottom)}},[
-      el('span',{class:'k',text:f.name}),el('span',{class:'v'},[fieldFiltered(id)?funnelEl():null,el('span',{text:filterSummary(id),style:'flex:1'}),el('span',{text:'▾',style:'font-size:9px'})])]));
+      el('span',{class:'k',text:f.name}),el('span',{class:'v'},[fieldFiltered(id)?funnelEl():null,el('span',{text:filterSummary(id),style:'flex:1'}),
+        fieldFiltered(id)?el('span',{text:'\u2715',title:'Clear this filter',style:'cursor:pointer;padding:0 3px;font-size:10px',onclick:function(e){e.stopPropagation();clearFieldFilter(id)}}):null,
+        el('span',{text:'▾',style:'font-size:9px'})])]));
     if(fieldFiltered(id))attachFilterTip(box.lastChild,id);
   });
   renderAreas(); // keep the Filters area of the field pane in step with the bar
